@@ -642,7 +642,7 @@ function setupControls() {
 }
 
 async function startGame() {
-  const response=await fetch('layout.json')
+  const response=await fetch('layout.json?v=2')
   if (!response.ok) throw Error('Layout unavailable')
   config=await response.json()
   app=new PIXI.Application()
@@ -663,7 +663,7 @@ async function startGame() {
   ui.heroHP.visible=ui.bossHP.visible=false
   layers.fx.addChild(ui.notice,ui.heroHP,ui.bossHP)
   const scenes=['base-desktop','base-mobile','bonus-desktop','bonus-mobile']
-  for (const key of scenes) loadAsset(key,`art/${key}.webp`)
+  for (const key of scenes) loadAsset(key,`art/${key}.webp${key.endsWith('-mobile')?'?v=2':''}`)
   for (const key of SYMBOLS) loadAsset(key,`symbols/${key}.webp`)
   loadAsset('ship','art/ship-marker.webp')
   baseHero=hero=new Character('odysseus_spear_v5')
