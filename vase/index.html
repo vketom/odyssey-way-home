@@ -549,7 +549,7 @@ function layoutPhone(tex) {
   if (fight) { ui.turbo.position.set(110, rowY); ui.auto.position.set(970, rowY); }
   const zTop = V.top + 120 + 200, zBot = templeY + 40;
   if (!fight) putChar(hero, 330, zTop - 40, (zBot - zTop + 40) / 0.6);
-  else { const zh = zBot - V.top - 60; putChar(hero, 260, V.top + 60 + zh * 0.32, zh * 0.95); if (side) putChar(side, 815, V.top + 60 + zh * 0.26, zh * 1.0);
+  else { const zh = zBot - V.top - 60; putChar(hero, 215, V.top + 60 + zh * 0.32, zh * 0.92); if (side) putChar(side, 880, V.top + 60 + zh * 0.28, zh * 0.95);
     ui.hpHero.fit(275, V.top + 60 + zh * 0.2, 400); ui.hp.fit(805, V.top + 60 + zh * 0.2, 400); }
   layers.route.visible = !fight;
 }
