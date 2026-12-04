@@ -1,0 +1,71 @@
+{
+ "schema": "symbol-state-machine/0.1",
+ "skeleton": "symbols.json",
+ "skins": [
+  "l_amphora",
+  "l_helmet",
+  "l_trident",
+  "l_wreath",
+  "s_bow",
+  "s_cyclops",
+  "s_odysseus",
+  "s_owl",
+  "s_ship",
+  "x_scatter"
+ ],
+ "states": {
+  "idle": {
+   "trigger": "default",
+   "loop": false
+  },
+  "land": {
+   "trigger": "spin.end (per reel stop)",
+   "next": "idle"
+  },
+  "inactive": {
+   "trigger": "win.presentation (symbols not in the win)",
+   "next": null
+  },
+  "highlight": {
+   "trigger": "symbol.highlight",
+   "loop": true
+  },
+  "win": {
+   "trigger": "symbol.win",
+   "next": "collect"
+  },
+  "collect": {
+   "trigger": "cascade.start",
+   "next": "disappear"
+  },
+  "disappear": {
+   "trigger": "cascade (removed)",
+   "next": null
+  },
+  "multiplier": {
+   "trigger": "multiplier symbol lands in a win",
+   "symbols": [
+    "s_owl"
+   ],
+   "next": "idle"
+  },
+  "special": {
+   "trigger": "bonus.trigger (3+ scatters)",
+   "symbols": [
+    "x_scatter"
+   ],
+   "next": "idle"
+  }
+ },
+ "durations": {
+  "idle": 0.0,
+  "inactive": 0.25,
+  "land": 0.4,
+  "highlight": 1.2,
+  "win": 1.3,
+  "collect": 0.55,
+  "disappear": 0.4,
+  "multiplier": 1.1,
+  "special": 1.6
+ }
+}

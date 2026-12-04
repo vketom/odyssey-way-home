@@ -1,0 +1,27 @@
+symbols.png
+size: 2048, 2048
+filter: Linear, Linear
+l_amphora
+bounds: 2, 2, 320, 320
+l_helmet
+bounds: 444, 2, 320, 320
+l_trident
+bounds: 886, 2, 320, 320
+l_wreath
+bounds: 1328, 2, 320, 320
+s_bow
+bounds: 2, 444, 320, 320
+s_cyclops
+bounds: 444, 444, 320, 320
+s_odysseus
+bounds: 886, 444, 320, 320
+s_owl
+bounds: 1328, 444, 320, 320
+s_ship
+bounds: 2, 886, 320, 320
+x_scatter
+bounds: 444, 886, 320, 320
+fx_glow
+bounds: 886, 886, 440, 440
+fx_shine
+bounds: 1328, 886, 90, 440

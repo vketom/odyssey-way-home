@@ -1,0 +1,27 @@
+{
+ "name": "idle",
+ "fps": 30,
+ "frames": 120,
+ "size": [
+  416,
+  754
+ ],
+ "crop_px": [
+  0,
+  0,
+  416,
+  754
+ ],
+ "scale": 1.0,
+ "anchor_ground_px": [
+  232.7,
+  747.0
+ ],
+ "master_scale_in_frame": 0.44066,
+ "files": {
+  "packed": "idle.packed.mp4"
+ },
+ "bytes": {
+  "packed": 621575
+ }
+}
