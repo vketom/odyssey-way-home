@@ -12,7 +12,7 @@
 <body>
 <title>Odyssey Way Home</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<link rel="preload" as="image" href="img/load8_916.webp" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="img/load10_916.webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="img/load9_169.webp" media="(orientation: landscape)" fetchpriority="high">
 <link rel="preload" as="image" href="img/logo_sjg3.webp" fetchpriority="high">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -498,7 +498,7 @@ const IMGS = Object.values(REG).concat(
   ['img/bg_sea.webp','img/bg_cave.webp','img/logo_sjg3.webp','img/c_odysseus.webp','img/c_odysseus_r.webp','img/c_cyclops_l.webp','img/m_troy.webp','img/m_cyclops.webp','img/m_siren.webp','img/m_scylla.webp','img/m_ithaca.webp','img/isl_ship.webp','img/ui_spin.webp']);
 /* loading screen: key art with the logo, a real progress fill over the painted bar, then TAP TO PLAY (the tap also unlocks sound and video on phones) */
 let ldOn; window.LDON = new Promise(r => { ldOn = r; setTimeout(r, 5000); });
-const LD = { port:{w:864,h:1536,t:[177,1422,686,1452],logo:.27,src:'img/load8_916.webp'}, land:{w:1536,h:864,t:[330,796,1208,818],logo:0,src:'img/load9_169.webp'} };
+const LD = { port:{w:864,h:1536,t:[177,1422,686,1452],logo:.27,src:'img/load10_916.webp'}, land:{w:1536,h:864,t:[330,796,1208,818],logo:0,src:'img/load9_169.webp'} };
 function layLoad(){ const L = $('#loading'); if (!L) return; const W = innerWidth, H = innerHeight, im = H > W ? LD.port : LD.land;
   const bg = $('#ldBg'); if (!bg.src.endsWith(im.src)){ // show art and logo together: wait for both
     const lg = $('#ldLogo'), ok = i => i.decode ? i.decode().catch(() => {}) : Promise.resolve();
@@ -698,8 +698,8 @@ function glFor(cv){
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform float g;void main(){vec3 c=texture2D(t,vec2(uv.x,uv.y*.5)).rgb;float a=texture2D(t,vec2(uv.x,.5+uv.y*.5)).r;a=clamp((a-.02)/.96,0.,1.);gl_FragColor=vec4(min(c*g,vec3(a)),a);}'));
-  gl.linkProgram(pr); gl.useProgram(pr); gl._g = gl.getUniformLocation(pr, 'g'); gl.uniform1f(gl._g, 1);
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform float g;uniform float cf;void main(){vec3 c=texture2D(t,vec2(uv.x,uv.y*cf)).rgb;float a=texture2D(t,vec2(uv.x*.5,cf+uv.y*(1.-cf))).r;a=clamp((a-.02)/.96,0.,1.);gl_FragColor=vec4(min(c*g,vec3(a)),a);}'));
+  gl.linkProgram(pr); gl.useProgram(pr); gl._g = gl.getUniformLocation(pr, 'g'); gl.uniform1f(gl._g, 1); gl._cf = gl.getUniformLocation(pr, 'cf'); gl.uniform1f(gl._cf, 2/3);
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
@@ -713,7 +713,11 @@ Object.values(CLIPS).forEach(C => {
   $('#vids').appendChild(v);
   v.addEventListener('loadeddata', () => C.ready = true);
 });
-// phones get half-resolution clips, and clips live in memory only during the bonus (mobile Safari reloads the page when memory runs out)
+// clips are packed as colour on top + alpha at half size below ("half alpha"); the codec is picked per browser:
+// AV1 where supported (Chrome, Edge, Firefox, newest Apple chips), HEVC on Safari and iPhone, H.264 elsewhere.
+// Phones get the same full-resolution clips; clips live in memory only during the bonus (mobile Safari reloads the page when memory runs out)
+const VC = (() => { const v = document.createElement('video'); try { if (v.canPlayType('video/mp4; codecs="av01.0.08M.08"')) return 'av1'; if (v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"')) return 'hevc'; } catch(e){} return 'h264'; })();
+const clipUrl = C => C.url.replace('.mp4', '.' + VC + '.mp4');
 const DBG = location.hash === '#dbg';
 let crumbs = []; try { crumbs = JSON.parse(localStorage.getItem('odyCrumbs') || '[]'); } catch(e){}
 const prevRun = crumbs.slice(); crumbs = [];
@@ -726,7 +730,7 @@ addEventListener('pagehide', () => crumb('pagehide'));
 if (DBG) setInterval(dbgDraw, 1000);
 const LITE = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 820;
 if (LITE) stage.classList.add('lite');
-function loadClips(){ Object.values(CLIPS).forEach(C => { if (!C.keep && !C.v.getAttribute('src')){ C.ready = false; C.v.src = LITE ? C.url.replace('.mp4','_m.mp4') : C.url; C.v.load(); } }); }
+function loadClips(){ Object.values(CLIPS).forEach(C => { if (!C.keep && !C.v.getAttribute('src')){ C.ready = false; C.v.src = clipUrl(C); C.v.load(); } }); }
 function unloadClips(){ Object.values(CLIPS).forEach(C => { if (C.busy || C.keep) return; C.ready = false; C.v.removeAttribute('src'); C.v.load(); }); }
 // idle loop: a looping clip over the still sprite while the base game runs
 function playLoop(name, sp){
@@ -748,13 +752,13 @@ window.onRefit = () => { placeCoins(); const C = CLIPS.heroIdle; if (C && C.loop
   const go = () => { if (C.metaOk && C.onReady){ const f = C.onReady; C.onReady = null; f(); } };
   fetch(C.meta).then(r => r.json()).then(m => { C.size = m.size; C.anchor = m.anchor_ground_px; C.msf = m.master_scale_in_frame; C.metaOk = true; go(); }).catch(() => {});
   C.v.addEventListener('loadeddata', go);
-  LDON.then(() => { C.v.src = C.url; C.v.load(); }); })(); // idle loop stays full resolution on phones too: it is on screen all the time
+  LDON.then(() => { C.v.src = clipUrl(C); C.v.load(); crumb('clips ' + VC); }); })(); // idle loop stays full resolution on phones too: it is on screen all the time
 const clipBusy = cv => Object.values(CLIPS).some(C => C.cv === cv && C.busy);
 // put the clip so its ground point lands on the still sprite's feet, at the sprite's scale
 function placeClip(C, sp){
   const f = (sp.offsetHeight / C.masterH) / C.msf, gx = sp.offsetLeft + sp.offsetWidth/2, gy = sp.offsetTop + sp.offsetHeight*C.gy;
   Object.assign(C.el.style, { left:(gx - C.anchor[0]*f)+'px', top:(gy - C.anchor[1]*f)+'px', width:(C.size[0]*f)+'px', height:(C.size[1]*f)+'px' });
-  C.el.width = C.v.videoWidth || C.size[0]; C.el.height = (C.v.videoHeight >> 1) || C.size[1];
+  C.el.width = C.v.videoWidth || C.size[0]; C.el.height = C.size[1]; if (C.gl) C.gl.uniform1f(C.gl._cf, C.v.videoHeight ? C.size[1] / C.v.videoHeight : 2/3);
 }
 // play a clip over its sprite; cues fire at clip times (seconds of source video)
 function playClip(name, sp, rate=1, cues=[]){
