@@ -12,7 +12,7 @@
 <body>
 <title>Odyssey Way Home</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<link rel="preload" as="image" href="img/load10_916.webp" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="img/load11_916.webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="img/load9_169.webp" media="(orientation: landscape)" fetchpriority="high">
 <link rel="preload" as="image" href="img/logo_sjg3.webp" fetchpriority="high">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -498,7 +498,7 @@ const IMGS = Object.values(REG).concat(
   ['img/bg_sea.webp','img/bg_cave.webp','img/logo_sjg3.webp','img/c_odysseus.webp','img/c_odysseus_r.webp','img/c_cyclops_l.webp','img/m_troy.webp','img/m_cyclops.webp','img/m_siren.webp','img/m_scylla.webp','img/m_ithaca.webp','img/isl_ship.webp','img/ui_spin.webp']);
 /* loading screen: key art with the logo, a real progress fill over the painted bar, then TAP TO PLAY (the tap also unlocks sound and video on phones) */
 let ldOn; window.LDON = new Promise(r => { ldOn = r; setTimeout(r, 5000); });
-const LD = { port:{w:864,h:1536,t:[177,1422,686,1452],logo:.27,src:'img/load10_916.webp'}, land:{w:1536,h:864,t:[330,796,1208,818],logo:0,src:'img/load9_169.webp'} };
+const LD = { port:{w:864,h:1536,t:[177,1422,686,1452],logo:.27,src:'img/load11_916.webp'}, land:{w:1536,h:864,t:[330,796,1208,818],logo:0,src:'img/load9_169.webp'} };
 function layLoad(){ const L = $('#loading'); if (!L) return; const W = innerWidth, H = innerHeight, im = H > W ? LD.port : LD.land;
   const bg = $('#ldBg'); if (!bg.src.endsWith(im.src)){ // show art and logo together: wait for both
     const lg = $('#ldLogo'), ok = i => i.decode ? i.decode().catch(() => {}) : Promise.resolve();
@@ -764,11 +764,12 @@ function placeClip(C, sp){
 function playClip(name, sp, rate=1, cues=[]){
   const C = CLIPS[name];
   return new Promise(res => {
-    if (!C || !C.gl || !C.v.getAttribute('src') || clipBusy(C.cv)){ cues.forEach(c => c.fn()); res(false); return; }
+    if (!C || !C.gl || !C.v.getAttribute('src') || clipBusy(C.cv)){ crumb('clip ' + name + ' skipped'); cues.forEach(c => c.fn()); res(false); return; }
     C.busy = true; placeClip(C, sp); const gl = C.gl, v = C.v; let shown = false, done = false;
     gl.viewport(0, 0, C.el.width, C.el.height);
     const finish = () => { if (done) return; done = true; cues.splice(0).forEach(c => c.fn());
-      sp.style.visibility = ''; C.el.style.opacity = 0; v.pause(); v.currentTime = 0; C.busy = false; res(true); };
+      sp.style.visibility = ''; C.el.style.opacity = 0; v.pause(); v.currentTime = 0; C.busy = false; C.stop = null; res(true); };
+    C.stop = finish;
     const tick = () => {
       if (done) return;
       if (v.readyState >= 2){
@@ -1001,7 +1002,9 @@ async function blindBoss(){
   await wait(.4);
   const e = eyePt(); flash(1,1.2); shock(e.x, e.y, 1600); sparks(e.x, e.y, 120, '#ffffff');
   // the blinded Cyclops: smoke from the eye, hand over his face, he swings the club blindly (waits for the hit clip to end)
-  (async () => { for (let i = 0; i < 25 && clipBusy('#bossClip'); i++) await wait(.1);
+  // waits a moment for the hit clip, then cuts it short: on phones clips start late and the blind clip used to be skipped
+  (async () => { for (let i = 0; i < 6 && clipBusy('#bossClip'); i++) await wait(.1);
+    Object.values(CLIPS).forEach(C => { if (C.cv === '#bossClip' && C.busy && C.stop) C.stop(); });
     SND.play('roar', .9); await playClip('bossBlind', bossEl, 1.1);
     gsap.to(bossEl,{filter:'drop-shadow(0 20px 30px rgba(0,0,0,.6)) grayscale(.6) brightness(.62)',duration:.8}); })();
   const ov = $('#ovBlind'); ov.classList.add('vis'); gsap.fromTo(ov,{opacity:0},{opacity:1,duration:.3});
