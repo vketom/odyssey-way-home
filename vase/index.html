@@ -6,7 +6,10 @@
 <meta property="og:title" content="Odyssey: Way Home (vase painting)">
 </head>
 <body>
-<title>Odyssey Prototype</title>
+<title>Odyssey: Way Home</title>
+<link rel="preload" as="image" href="a/cover_land.webp" fetchpriority="high" media="(min-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="a/cover_port.webp" fetchpriority="high" media="(max-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="a/logo.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600&display=swap">
@@ -16,9 +19,27 @@ html, body { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--fg); overflow: hidden; font: 13px/1.4 Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 #game { position: fixed; inset: 0; }
 #game canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
-#load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font: 600 15px Inter, sans-serif; letter-spacing: .08em; }
-#load.tap { background: rgba(14,10,8,.55); color: #f3c56a; font: 700 26px Cinzel, serif; letter-spacing: .22em; cursor: pointer; text-shadow: 0 2px 6px #000; animation: tapPulse 1.3s ease-in-out infinite; }
-@keyframes tapPulse { 50% { opacity: .55; } }
+#load { position: fixed; inset: 0; background: #1a0f09; overflow: hidden; transition: opacity .45s; z-index: 5; }
+#load.out { opacity: 0; pointer-events: none; }
+#load .cov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#load .port { display: none; }
+#load .port { object-position: 34% 50%; }
+@media (max-aspect-ratio: 9/10) { #load .land { display: none; } #load .port { display: block; } }
+#load .logo { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 4.5vh); transform: translateX(-50%); width: min(62vw, 640px); filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
+#load .foot { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 6vh); transform: translateX(-50%); display: grid; justify-items: center; gap: 14px; }
+#load .bar { width: min(56vw, 420px); height: 8px; border-radius: 6px; background: rgba(20,12,8,.75); border: 1px solid #c8862f; overflow: hidden; }
+#load .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b5521f, #f3c56a); transition: width .3s; }
+#load .tap { font: 700 clamp(18px, 2.6vw, 26px) Cinzel, serif; letter-spacing: .22em; color: #ffd98a; padding: 12px 30px; border: 2px solid #c8862f; border-radius: 40px; background: rgba(22,13,8,.82); text-shadow: 0 2px 8px #000, 0 0 18px rgba(0,0,0,.8); visibility: hidden; }
+#load.ready { cursor: pointer; } #load.ready .bar { display: none; } #load.ready .tap { visibility: visible; animation: tapPulse 1.3s ease-in-out infinite; }
+#load .err { color: #f1e6d3; font: 600 14px Inter, sans-serif; text-shadow: 0 1px 4px #000; max-width: 80vw; text-align: center; }
+@keyframes tapPulse { 50% { opacity: .5; } }
+#tools { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 10px); display: flex; gap: 8px; }
+@media (max-aspect-ratio: 9/10) { #tools { left: auto; right: calc(env(safe-area-inset-right, 0px) + 10px); } }
+#tools button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #c8862f; background: radial-gradient(circle at 50% 38%, #3a2416, #160d08); color: #ffd98a; font: 700 18px Cinzel, Georgia, serif; display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.55); padding: 0; }
+#tools button[aria-pressed="true"] { color: #7a5a3a; }
+#how { position: fixed; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86vw, 460px); padding: 20px 22px; background: rgba(16,11,8,.96); border: 1px solid #8a5a2e; border-radius: 14px; color: var(--fg); font: 14px/1.5 Inter, sans-serif; }
+#how h2 { font: 700 18px Cinzel, serif; color: #f3c56a; margin: 0 0 8px; letter-spacing: .06em; } #how p { margin: 0 0 10px; }
+#how button { font: 600 13px Inter, sans-serif; color: var(--fg); background: #241811; border: 1px solid #5b4330; border-radius: 10px; padding: 9px 14px; cursor: pointer; }
 #demo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 8px; padding: 16px; background: rgba(16,11,8,.94); border: 1px solid #8a5a2e; border-radius: 14px; min-width: 220px; }
 #demo b { font: 700 14px Cinzel, serif; color: #f3c56a; text-align: center; letter-spacing: .08em; margin-bottom: 4px; }
 #demo button { font: 600 13px Inter, sans-serif; color: var(--fg); background: #241811; border: 1px solid #5b4330; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
@@ -26,7 +47,20 @@ body { background: var(--bg); color: var(--fg); overflow: hidden; font: 13px/1.4
 [hidden] { display: none !important; }
 </style>
 <div id="game"></div>
-<div id="load">ODYSSEY · загрузка...</div>
+<div id="load">
+  <img class="cov land" src="a/cover_land.webp" alt="" fetchpriority="high">
+  <img class="cov port" src="a/cover_port.webp" alt="" fetchpriority="high">
+  <img class="logo" src="a/logo.webp" alt="Odyssey">
+  <div class="foot"><div class="bar"><i></i></div><div class="tap">TAP TO PLAY</div></div>
+</div>
+<nav id="tools" hidden><button id="t-menu" type="button" aria-label="Menu">☰</button><button id="t-info" type="button" aria-label="Rules">i</button><button id="t-snd" type="button" aria-label="Sound" aria-pressed="false">♫</button></nav>
+<div id="how" hidden>
+  <h2>How to play</h2>
+  <p>6×5 reels, pays anywhere: eight or more matching symbols win, winners shatter and new ones fall in. The owl multiplies the win.</p>
+  <p>Every winning spin moves the ship along the path from Troy. Eight steps reach the Cyclops; three compass scatters or Buy Bonus also start the fight.</p>
+  <p>The fight: 8 free spins. Every win is an arrow into Polyphemus, three hits blind him.</p>
+  <button id="how-x" type="button">Close</button>
+</div>
 <div id="demo" hidden>
   <b>MENU · DEMO</b>
   <button id="d-big">Большой выигрыш</button>
@@ -36,7 +70,6 @@ body { background: var(--bg); color: var(--fg); overflow: hidden; font: 13px/1.4
   <button id="d-close">Закрыть</button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@esotericsoftware/spine-pixi-v8@4.2.120/dist/iife/spine-pixi-v8.min.js"></script>
 <script>
 // VideoClip: AI animation as video with transparency, drawn in PixiJS v8.
 // kind 'packed': H.264 with premultiplied colour on top and alpha below; a small shader recombines them (plays everywhere).
@@ -87,8 +120,8 @@ const VideoClip = (() => {
     bounds() { const [gx, gy] = this.meta.anchor_ground_px, s = 1 / this.meta.master_scale_in_frame, [W, H] = this.meta.size;
       return { x0: -gx * s, x1: (W - gx) * s, h: gy * s }; }
     frameReady() { const v = this.video; return new Promise(res => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => res()) : setTimeout(res, 50)); }
-    async play(loop = false) {
-      const v = this.video; v.loop = loop; v.currentTime = 0;
+    async play(loop = false, rate = 1, from = 0) {
+      const v = this.video; v.loop = loop; v.playbackRate = rate; v.currentTime = from;
       const ended = new Promise(res => { v.onended = res; });
       await v.play().catch(() => {}); await this.frameReady();
       return { ended };   // wrapped: an async function would otherwise wait for 'ended' itself
@@ -193,7 +226,9 @@ const bag = []; for (const s of SYMS) for (let i = 0; i < WEIGHT[s] * 10; i++) b
 const pick = () => bag[rnd(bag.length)];
 const DUR = { collect: 0.55, disappear: 0.4 };
 
-const S = { bg: 'base', balance: 1000, betI: 2, win: 0, busy: false, mode: 'base', auto: false, force: null, fmt: null, fs: 0 };
+const S = { bg: 'base', balance: 1000, betI: 2, win: 0, busy: false, mode: 'base', auto: false, force: null, fmt: null, fs: 0, steps: 0 };
+const MAP = ['TROY', 'CYCLOPS', 'SIRENS', 'SCYLLA', 'ITHACA'], STEPS = 8;
+const G = () => (SU[sceneKey()] && SU[sceneKey()].grid) || L[S.fmt].grid;
 let app, L, SU, root, layers = {}, grid = [], hero, side, ui = {};
 const sceneKey = () => `${S.bg}_${S.fmt}`;
 
@@ -214,9 +249,9 @@ class Character {
   show(k) { for (const ch of this.c.children) ch.visible = ch === k.c; if (this.shown && this.shown !== k) this.shown.stop(); this.shown = k; }
   async idle() { const k = await this.clip('idle'); await k.play(true); this.show(k); this.cur = 'idle'; }
   async look() { if (this.cur !== 'idle' || !this.states.includes('look_at_weapon')) return; await this.play('look_at_weapon'); }
-  async play(st, events = {}, hold = false) {
+  async play(st, events = {}, hold = false, rate = 1, from = 0) {
     const k = await this.clip(st); this.cur = st;
-    const { ended } = await k.play(false); this.show(k);
+    const { ended } = await k.play(false, rate, from); this.show(k);
     for (const [t, fn] of Object.entries(events)) setTimeout(fn, t * 1000);
     await ended; if (!hold && this.cur === st) await this.idle();
   }
@@ -233,25 +268,31 @@ class Character {
   app.ticker.add(t => { const dt = t.deltaMS / 1000;
     for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t += dt; const k = Math.min(1, w.t / w.dur), e = w.ease(k);
       for (const key in w.to) w.o[key] = w.from[key] + (w.to[key] - w.from[key]) * e; if (k >= 1) { tweens.splice(i, 1); w.res(); } } });
+  const fmt0 = innerWidth / innerHeight < 0.9 ? 'mobile' : 'desktop';
+  const first = [`scene_base_${fmt0}`, `back_base_${fmt0}`];
   for (const n of ['scene_base_desktop', 'scene_base_mobile', 'back_base_desktop', 'back_base_mobile']) addAsset(n, `a/${n}.jpg`);
   for (const n of ['plate_big_win', 'plate_mega_win', 'plate_epic_win', 'plate_free_spins']) addAsset(n, `a/${n}.png`);
-  addAsset('symS', 'sym/symbols.json'); addAsset('symA', 'sym/symbols.atlas');
+  for (const n of SYMS) addAsset('sym_' + n, `syms/${n}.webp`);
+  addAsset('btn_buy', 'a/btn_buy_bonus.png'); addAsset('ship_marker', 'a/ship_marker.webp');
   hero = new Character('odysseus_spear_v5', ['look_at_weapon', 'victory']);
-  await Promise.all([PIXI.Assets.load(['scene_base_desktop', 'scene_base_mobile', 'back_base_desktop', 'back_base_mobile', 'plate_big_win', 'plate_mega_win', 'plate_epic_win', 'plate_free_spins', 'symS', 'symA']),
-    hero.load(false).catch(e => { console.error(e); window.__videoError = String(e); })]);
+  const bar = document.querySelector('#load .bar i'); let done = 0; const all = [...first, 'plate_big_win', 'plate_mega_win', 'plate_epic_win', 'plate_free_spins', 'btn_buy', 'ship_marker', ...SYMS.map(n => 'sym_' + n)];
+  const step = p => p.then(r => { done++; bar.style.width = Math.round(done / (all.length + 1) * 100) + '%'; return r; });
+  await Promise.all([...all.map(n => step(PIXI.Assets.load(n))), step(hero.load(false).catch(e => { console.error(e); window.__videoError = String(e); }))]);
+  PIXI.Assets.load(['scene_base_desktop', 'scene_base_mobile', 'back_base_desktop', 'back_base_mobile']).then(() => layout()).catch(() => {});
+  await PIXI.Assets.load(['scene_base_desktop', 'scene_base_mobile', 'back_base_desktop', 'back_base_mobile']);
   build();
   window.addEventListener('resize', () => layout());
   layout();
-  { const ld = document.getElementById('load'); ld.textContent = 'TAP TO PLAY'; ld.classList.add('tap');
-    ld.addEventListener('click', () => { ld.hidden = true; ld.classList.remove('tap'); SND.start(); }, { once: true }); }
+  { const ld = document.getElementById('load'); ld.classList.add('ready');
+    ld.addEventListener('click', () => { ld.classList.add('out'); setTimeout(() => ld.hidden = true, 500); document.getElementById('tools').hidden = false; SND.start(); }, { once: true }); }
   window.__proto = { ready: true, S };
-  if (window.__videoError) { const n = document.getElementById('load'); n.hidden = false; n.style.pointerEvents = 'none'; n.style.placeItems = 'end center'; n.textContent = 'Видео персонажей не загрузилось: ' + window.__videoError; }
+  if (window.__videoError) { const e = document.createElement('div'); e.className = 'err'; e.textContent = 'Видео персонажей не загрузилось: ' + window.__videoError; document.querySelector('#load .foot').appendChild(e); }
   hero.clip('victory'); hero.clip('look_at_weapon');
   idleLoop();
   // bonus assets in the background, so the feature starts without a wait
   const bn = ['scene_bonus_desktop', 'scene_bonus_mobile', 'back_bonus_desktop', 'back_bonus_mobile']; for (const n of bn) addAsset(n, `a/${n}.jpg`);
   PIXI.Assets.load(bn).catch(() => {});
-})().catch(e => { document.getElementById('load').textContent = 'Ошибка: ' + e.message; window.__proto = { error: e.message }; console.error(e); });
+})().catch(e => { document.querySelector('#load .foot').textContent = 'Ошибка: ' + e.message; window.__proto = { error: e.message }; console.error(e); });
 
 // ---------------- scene ----------------
 function build() {
@@ -259,8 +300,10 @@ function build() {
   // backdrop: the same scene, darkened, fills the window outside the stage (no black bars on any screen)
   app.stage.addChildAt(layers.back = new PIXI.Container(), 0);
   layers.back.addChild(layers.backSprite = new PIXI.Sprite());
-  for (const n of ['bg', 'hero', 'side', 'board', 'fx', 'ui', 'over']) { layers[n] = new PIXI.Container(); root.addChild(layers[n]); }
+  for (const n of ['bg', 'map', 'hero', 'side', 'board', 'fx', 'ui', 'over']) { layers[n] = new PIXI.Container(); root.addChild(layers[n]); }
   layers.bg.addChild(layers.bgSprite = new PIXI.Sprite());
+  layers.heroMask = new PIXI.Graphics(); root.addChild(layers.heroMask);
+  buildMap();
   layers.bgNext = new PIXI.Sprite(); layers.bgNext.alpha = 0; layers.bg.addChild(layers.bgNext);
   layers.hero.addChild(hero.c);
   layers.cells = new PIXI.Container(); layers.board.addChild(layers.cells);
@@ -271,13 +314,61 @@ function build() {
   layers.over.addChild(layers.plate = new PIXI.Container());
 }
 
-function makeSym(name) {
-  const s = spine.Spine.from({ skeleton: 'symS', atlas: 'symA' });
-  s.skeleton.setSkinByName(name); s.skeleton.setSlotsToSetupPose(); s.state.setAnimation(0, 'idle', false);
-  s.sym = name; layers.cells.addChild(s); return s;
+// symbols: 4x4 painted motion atlases (168 px frames), recoloured to the vase palette; motion is code
+const SYMF = {}; let GLOW = null;
+function symFrames(n) {
+  if (!SYMF[n]) { const src = PIXI.Texture.from('sym_' + n).source;
+    SYMF[n] = [...Array(16).keys()].map(i => new PIXI.Texture({ source: src, frame: new PIXI.Rectangle((i % 4) * 168, Math.floor(i / 4) * 168, 168, 168) })); }
+  return SYMF[n];
 }
-function playSym(s, anim, loop = false) { s.skeleton.setSlotsToSetupPose(); s.state.setAnimation(0, anim, loop); }
+function glowTex() {
+  if (GLOW) return GLOW; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const r = g.createRadialGradient(128, 128, 10, 128, 128, 128); r.addColorStop(0, 'rgba(255,214,140,.95)'); r.addColorStop(.45, 'rgba(240,150,60,.45)'); r.addColorStop(1, 'rgba(200,90,30,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256); return GLOW = PIXI.Texture.from(c);
+}
+function makeSym(name) {
+  const s = new PIXI.Container(); s.sym = name; s.pulse = 0; s.t0 = Math.random() * 6;
+  s.glow = new PIXI.Sprite(glowTex()); s.glow.anchor.set(0.5); s.glow.scale.set(168 / 256 * 1.15); s.glow.alpha = 0; s.glow.blendMode = 'add';
+  s.art = new PIXI.AnimatedSprite(symFrames(name)); s.art.anchor.set(0.5); s.art.animationSpeed = 0.3; s.art.gotoAndStop(0);
+  s.addChild(s.glow, s.art); layers.cells.addChild(s); return s;
+}
+function playSym(s, anim, loop = false) {
+  if (!s || s.destroyed) return; const a = s.art; s.pulse = 0;
+  if (anim !== 'inactive') { a.alpha = 1; a.tint = 0xffffff; }
+  if (anim === 'idle') { a.gotoAndStop(0); a.scale.set(1); s.glow.alpha = 0; a.rotation = 0; }
+  else if (anim === 'land') { a.scale.set(1.12, 0.88); tween(a.scale, { x: 1, y: 1 }, 0.28, BOUNCE); }
+  else if (anim === 'highlight') { s.pulse = 1; a.loop = true; a.play(); }
+  else if (anim === 'inactive') { a.gotoAndStop(0); tween(a, { alpha: 0.32 }, 0.2); s.glow.alpha = 0; }
+  else if (anim === 'win') { a.loop = true; a.play(); s.glow.alpha = 1; tween(a.scale, { x: 1.22, y: 1.22 }, 0.16).then(() => tween(a.scale, { x: 1.1, y: 1.1 }, 0.3)); }
+  else if (anim === 'collect') { tween(a.scale, { x: 1.3, y: 1.3 }, 0.2); tween(s.glow.scale, { x: 1.4, y: 1.4 }, 0.4); }
+  else if (anim === 'disappear') { a.stop(); tween(a.scale, { x: 0, y: 0 }, 0.34, EASE_IN); tween(a, { alpha: 0 }, 0.34); tween(s.glow, { alpha: 0 }, 0.3); }
+  else if (anim === 'multiplier') { a.loop = true; a.play(); s.glow.alpha = 1; a.scale.set(1.45); tween(a.scale, { x: 1.08, y: 1.08 }, 0.5, BOUNCE); }
+  else if (anim === 'special') { s.pulse = 2; a.loop = true; a.play(); }
+}
+PIXI.Ticker.shared.add(() => { if (!layers.cells) return; const t = performance.now() / 1000;
+  for (const s of layers.cells.children) { if (!s.pulse) continue; const w = Math.sin((t + s.t0) * (s.pulse === 2 ? 3.2 : 6));
+    s.art.scale.set(1.04 + 0.05 * w); s.glow.alpha = 0.55 + 0.35 * w; if (s.pulse === 2) s.glow.rotation = t; } });
 
+function buildMap() {
+  const m = layers.map; m.labels = MAP.map(n => { const t = txt(n, 24, 0xf3d29a); t.anchor.set(0.5); m.addChild(t); return t; });
+  m.ring = new PIXI.Graphics(); m.ring.blendMode = 'add'; m.addChild(m.ring);
+  m.count = txt('0/' + STEPS, 22, 0xffd98a); m.count.anchor.set(0.5); m.addChild(m.count);
+  m.ship = new PIXI.Sprite(PIXI.Texture.from('ship_marker')); m.ship.anchor.set(0.5, 0.75); m.addChild(m.ship);
+}
+function layoutMap(U) {
+  const m = layers.map, M = U.map; m.visible = !!M && S.mode === 'base'; if (!M) return;
+  const mob = S.fmt === 'mobile', nd = M.nodes;
+  m.labels.forEach((t, i) => { const [x, y] = nd[i]; t.style.fontSize = M.size; t.position.set(x + (!mob && i === 0 ? -130 : 0), y + (mob ? M.label : (i === 0 ? -8 : 62))); });
+  const [cx, cy] = nd[1]; m.ring.clear().circle(0, 0, mob ? 52 : 52).stroke({ color: 0xffd98a, width: 5 }); m.ring.position.set(cx, cy + (mob ? -6 : 0));
+  m.count.position.set(cx, cy + (mob ? M.label + 26 : 92)); m.count.style.fontSize = mob ? 22 : 24; m.count.text = `${S.steps}/${STEPS}`;
+  m.ship.visible = mob; if (mob) { const k = S.steps / STEPS, [ax, ay] = nd[0]; m.ship.position.set(ax + (cx - ax) * k, ay + (cy - ay) * k - 4); m.ship.scale.set(0.9); }
+}
+PIXI.Ticker.shared.add(() => { const m = layers.map; if (m && m.ring) { const w = Math.sin(performance.now() / 260); m.ring.alpha = 0.55 + 0.4 * w; m.ring.scale.set(1 + 0.05 * w); } });
+async function advance() {
+  S.steps = Math.min(STEPS, S.steps + 1); layoutMap(SU[sceneKey()]);
+  const m = layers.map; m.count.scale.set(1.6); tween(m.count.scale, { x: 1, y: 1 }, 0.35, BOUNCE);
+  return S.steps >= STEPS;
+}
 function txt(str, size, color = 0xf6d27a, weight = '700') {
   return new PIXI.Text({ text: str, style: { fontFamily: FONT, fontSize: size, fontWeight: weight, fill: color, align: 'center',
     stroke: { color: 0x1a0f08, width: Math.max(2, size * 0.08) }, dropShadow: { color: 0x000000, alpha: 0.6, blur: 3, distance: 2 } } });
@@ -304,6 +395,9 @@ function buildUI() {
   hit('spin', () => spin());
   hit('buy', () => { if (!S.busy && S.mode === 'base') { S.balance -= bet() * 80; refresh(); bonus(); } });
   hit('menu', () => { document.getElementById('demo').hidden = false; });
+  ui.buyBtn = new PIXI.Sprite(PIXI.Texture.from('btn_buy')); ui.buyBtn.anchor.set(0.5); ui.buyBtn.eventMode = 'static'; ui.buyBtn.cursor = 'pointer';
+  ui.buyBtn.on('pointertap', () => { if (!S.busy && S.mode === 'base') { tween(ui.buyBtn.scale, { x: ui.buyBtn.k * 0.92, y: ui.buyBtn.k * 0.92 }, 0.08).then(() => tween(ui.buyBtn.scale, { x: ui.buyBtn.k, y: ui.buyBtn.k }, 0.25, BOUNCE)); S.balance -= bet() * 80; refresh(); bonus(); } });
+  u.addChild(ui.buyBtn);
   u.addChild(ui.spinDim = new PIXI.Graphics()); ui.spinDim.alpha = 0;
   ui.info = txt('', 72); ui.info.anchor.set(0.5); ui.info.alpha = 0; layers.fx.addChild(ui.info);
   // Cyclops health plate
@@ -313,6 +407,12 @@ function buildUI() {
   const name = txt('POLYPHEMUS', 30); name.anchor.set(0.5); name.y = -12; hp.addChild(name);
   hp.segs = []; for (let i = 0; i < 3; i++) { const g = new PIXI.Graphics(); g.x = -138 + i * 96; g.y = 18; hp.addChild(g); hp.segs.push(g); }
   const D = document.getElementById('demo'), close = () => { D.hidden = true; };
+  const how = document.getElementById('how'), tsnd = document.getElementById('t-snd');
+  document.getElementById('t-menu').onclick = () => { D.hidden = !D.hidden; how.hidden = true; };
+  document.getElementById('t-info').onclick = () => { how.hidden = !how.hidden; D.hidden = true; };
+  document.getElementById('how-x').onclick = () => { how.hidden = true; };
+  tsnd.setAttribute('aria-pressed', SND.muted ? 'true' : 'false');
+  tsnd.onclick = () => { SND.setMute(!SND.muted); tsnd.setAttribute('aria-pressed', SND.muted ? 'true' : 'false'); const d = document.getElementById('d-snd'); if (d) d.textContent = 'Звук: ' + (SND.muted ? 'выкл' : 'вкл'); };
   document.getElementById('d-big').onclick = () => { close(); if (!S.busy && S.mode === 'base') { S.force = 'big'; spin(); } };
   document.getElementById('d-bonus').onclick = () => { close(); if (!S.busy && S.mode === 'base') { S.force = 'scatter'; spin(); } };
   document.getElementById('d-auto').onclick = e => { S.auto = !S.auto; e.target.textContent = 'Автоигра: ' + (S.auto ? 'вкл' : 'выкл'); close(); if (S.auto && !S.busy) spin(); };
@@ -328,30 +428,36 @@ function refresh() {
   const V = ui.vals;
   V.balance.text = money(S.balance); V.win.text = money(S.win);
   V.bet.text = S.mode === 'bonus' ? `${S.fs}/${FREE}` : money(bet());
-  const H = ui.hits; if (H.buy) H.buy.alpha = S.busy ? 0.5 : 1;
+  const H = ui.hits; if (H.buy) H.buy.alpha = S.busy ? 0.5 : 1; if (ui.buyBtn) ui.buyBtn.alpha = S.busy ? 0.55 : 1;
   ui.spinDim.alpha = S.busy && S.mode === 'base' ? 1 : 0;
 }
 
 // ---------------- layout ----------------
-function cellRect(c, r) { const g = L[S.fmt].grid; return { x: g.x + c * g.cell + g.cell / 2, y: g.y + r * g.cell + g.cell / 2 }; }
+function cellRect(c, r) { const g = G(); return { x: g.x + c * g.cell + g.cell / 2, y: g.y + r * g.cell + g.cell / 2 }; }
 function layout() {
   const W = app.screen.width, H = app.screen.height;
   S.fmt = W / H < 0.9 ? 'mobile' : 'desktop';
   const F = L[S.fmt], [DW, DH] = F.size, U = SU[sceneKey()];
   const k = Math.min(W / DW, H / DH); root.scale.set(k); root.position.set((W - DW * k) / 2, (H - DH * k) / 2);
   const tex = PIXI.Texture.from(`scene_${sceneKey()}`);
-  layers.bgSprite.texture = tex; layers.bgSprite.position.set(0, 0); layers.bgSprite.scale.set(DW / tex.width);
+  const ex = U.ext || [0, 0];
+  layers.bgSprite.texture = tex; layers.bgSprite.position.set(-ex[0], -ex[1]); layers.bgSprite.scale.set(DW / tex.width);
   if (layers.bgNext.texture && layers.bgNext.texture.width > 1) layers.bgNext.scale.set(DW / layers.bgNext.texture.width);
   const bs = layers.backSprite, bt = bs.texture = PIXI.Texture.from(`back_${sceneKey()}`); const kk = Math.max(W / bt.width, H / bt.height) * 1.04; bs.scale.set(kk); bs.position.set((W - bt.width * kk) / 2, (H - bt.height * kk) / 2);
-  const g = F.grid;
+  const g = G();
   layers.mask.clear().rect(g.x, g.y, g.w, g.h).fill(0xffffff);
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) placeSym(grid[c][r], c, r);
   placeChar(hero, U.chars.hero);
+  // phone base: Odysseus stands behind the temple, seen from the waist up
+  if (U.heroClip) { layers.heroMask.clear().rect(-200, -400, DW + 400, U.heroClip + 400).fill(0xffffff); layers.hero.mask = layers.heroMask; }
+  else { layers.hero.mask = null; layers.heroMask.clear(); }
+  const bb = U.buyBtn; ui.buyBtn.visible = !!bb; if (bb) { ui.buyBtn.k = bb[2] / ui.buyBtn.texture.width; ui.buyBtn.scale.set(ui.buyBtn.k); ui.buyBtn.position.set(bb[0], bb[1]); }
+  layoutMap(U);
   if (side && U.chars.side) placeChar(side, U.chars.side);
   layoutUI(U);
   layers.dim.clear().rect(-3000, -3000, DW + 6000, DH + 6000).fill({ color: 0x000000 });
 }
-function symScale() { return L[S.fmt].grid.cell * 0.9 / 320; }
+function symScale() { return G().cell * 0.96 / 168; }
 function placeSym(s, c, r) { const p = cellRect(c, r); s.position.set(p.x, p.y); s.scale.set(symScale()); }
 function placeChar(ch, R) {
   if (!ch.rig) return; const [x, y, w, h] = R, b = ch.bounds();
@@ -378,13 +484,13 @@ function newGrid() {
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 async function dropOut() {
-  const g = L[S.fmt].grid; const ps = [];
+  const g = G(); const ps = [];
   for (let c = 0; c < COLS; c++) for (let r = ROWS - 1; r >= 0; r--) { const s = grid[c][r];
     ps.push(wait(c * 0.04 + (ROWS - r) * 0.015).then(() => tween(s, { y: s.y + g.h + g.cell, alpha: 0.6 }, 0.32, EASE_IN)).then(() => s.destroy())); }
   await Promise.all(ps);
 }
 async function dropIn(names, cols = null) {
-  const g = L[S.fmt].grid, ps = []; setTimeout(() => SND.play('land', .4), 380);
+  const g = G(), ps = []; setTimeout(() => SND.play('land', .4), 380);
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { if (cols && !cols[c][r]) continue;
     const s = makeSym(names[c][r]); grid[c][r] = s; placeSym(s, c, r); const ty = s.y; s.y = g.y - g.cell * (ROWS - r) - 40;
     ps.push(wait(c * 0.06 + (ROWS - r) * 0.03).then(() => tween(s, { y: ty }, 0.42, BOUNCE)).then(() => playSym(s, s.sym === 'x_scatter' ? 'special' : 'land'))); }
@@ -441,6 +547,7 @@ async function spin(free = false) {
   S.balance += res.total; refresh();
   if (S.mode === 'base' && res.total >= bet() * 15) await bigWin(res.total);
   if (S.mode === 'base' && res.scatters >= 3) { await scatterCelebrate(); S.busy = false; await bonus(); return res; }
+  if (S.mode === 'base' && res.total > 0 && await advance()) { await wait(0.4); S.busy = false; await bonus(); return res; }
   S.busy = false; refresh();
   if (S.auto && S.mode === 'base') setTimeout(() => spin(), 700);
   return res;
@@ -485,7 +592,9 @@ async function swapScene(bg, chars) {
   const ns = ['scene', 'back'].flatMap(p => ['desktop', 'mobile'].map(f => `${p}_${bg}_${f}`)); for (const n of ns) addAsset(n, `a/${n}.jpg`);
   await PIXI.Assets.load(ns);
   const nb = layers.bgNext; nb.texture = PIXI.Texture.from(`scene_${bg}_${S.fmt}`); nb.scale.set(L[S.fmt].size[0] / nb.texture.width); nb.alpha = 0;
-  await Promise.all([tween(nb, { alpha: 1 }, 0.8), tween(ui.c, { alpha: 0 }, 0.4), ...chars.map(c => tween(c.c, { alpha: 0 }, 0.5))]);
+  nb.position.set(0, -((SU[`${bg}_${S.fmt}`].ext || [0, 0])[1]));
+  await Promise.all([tween(nb, { alpha: 1 }, 0.8), tween(ui.c, { alpha: 0 }, 0.4), tween(layers.map, { alpha: 0 }, 0.4), ...chars.map(c => tween(c.c, { alpha: 0 }, 0.5))]);
+  layers.map.alpha = 1;
   S.bg = bg; layout(); nb.alpha = 0;
 }
 async function bonus() {
@@ -499,28 +608,41 @@ async function bonus() {
   side = cyc; side.c.alpha = 0; layers.side.addChildAt(side.c, 0); layout();
   let hp = 3, total = 0; drawHP(hp); ui.hp.visible = true; ui.hp.alpha = 0;
   await Promise.all([tween(hero.c, { alpha: 1 }, 0.5), tween(side.c, { alpha: 1 }, 0.5), tween(ui.c, { alpha: 1 }, 0.4), tween(ui.hp, { alpha: 1 }, 0.4)]);
-  SND.play('roar', .9); await side.play('roar');
+  SND.play('roar', .9); side.play('roar', {}, false, 1.25); await wait(0.9);
   while (S.fs < FREE && hp > 0) {
     S.fs++; refresh();
     S.force = Math.random() < 0.55 ? 'bonuswin' : 'nowin';
     S.busy = false; const res = await spin(true); S.busy = true; total += res.total;
-    if (res.total > 0) {
-      SND.play('bow_draw', .8); await hero.play('shoot', { 2.5: () => arrow(hero, side) }); hp--; drawHP(hp);
-      SND.play('cyclops_hurt', .9); await side.play('eye_hit');
-    } else {
-      await Promise.all([side.play('club_attack', { 1.5: () => { shake(); SND.play('bonus_hit', .7, .8); } }), wait(1.4).then(() => hero.play('hit'))]);
-    }
+    if (res.total > 0) { await shoot(); hp--; drawHP(hp); if (hp > 0) await wait(0.35); }
+    else await club();
   }
-  if (hp === 0) { SND.play('blind', 1); await side.play('defeat', {}, true); await wait(0.6); }
-  else SND.play('roar', .9); await side.play('roar');
+  if (hp === 0) { SND.play('blind', 1); await side.play('defeat', {}, true); await wait(0.4); }
+  else { SND.play('roar', .9); await side.play('roar', {}, false, 1.25); }
   await showPlate('plate_mega_win', money(total), 2.4);
   // back to the base game
   await Promise.all([tween(hero.c, { alpha: 0 }, 0.5), tween(side.c, { alpha: 0 }, 0.5), tween(ui.hp, { alpha: 0 }, 0.4)]);
   layers.hero.removeChild(hero.c); layers.side.removeChild(side.c); side = null; ui.hp.visible = false;
   hero = baseHero; hero.c.alpha = 0; hero.idle(); layers.hero.addChild(hero.c);
-  S.mode = 'base'; SND.music('m_base', 1.2); SND.ambience(true); await swapScene('base', []);
+  S.mode = 'base'; S.steps = 0; SND.music('m_base', 1.2); SND.ambience(true); await swapScene('base', []);
   await Promise.all([tween(hero.c, { alpha: 1 }, 0.5), tween(ui.c, { alpha: 1 }, 0.4)]);
   S.busy = false; refresh();
+}
+// the bow clip is entered at the draw (1.0 s) and runs at 1.6x: the string is released at frame 95
+const SHOT = { rate: 1.6, from: 1.0, release: (95 / 30 - 1.0) / 1.6 };
+function shoot() {
+  return new Promise(done => {
+    SND.play('bow_draw', .8);
+    hero.play('shoot', { [SHOT.release]: async () => {
+      side.play('eye_hit', {}, false, 1.3);            // its own strike lands ~0.5 s in, with the arrow
+      await arrow(hero, side); SND.play('cyclops_hurt', .9); shake(8); done();
+    } }, false, SHOT.rate, SHOT.from);
+  });
+}
+// the club comes down 1.5 s into the clip (1.15 s at 1.3x); Odysseus flinches with the blow
+function club() {
+  return new Promise(done => {
+    side.play('club_attack', { 1.05: () => hero.play('hit', {}, false, 1.3), 1.15: () => { shake(); SND.play('bonus_hit', .7, .8); setTimeout(done, 450); } }, false, 1.3);
+  });
 }
 async function arrow(from, to) {
   const a = new PIXI.Graphics().moveTo(0, 0).lineTo(70, 0).stroke({ color: 0xffe2a0, width: 4 }).moveTo(60, -7).lineTo(75, 0).lineTo(60, 7).stroke({ color: 0xffe2a0, width: 4 });
@@ -529,9 +651,10 @@ async function arrow(from, to) {
   const x0 = from.c.x + 120 * from.c.scale.x, y0 = from.c.y - fb.h * from.c.scale.y * 0.72;
   const x1 = to.c.x - 20, y1 = to.c.y - tb.h * to.c.scale.y * 0.86;
   a.position.set(x0, y0); a.rotation = Math.atan2(y1 - y0, x1 - x0);
-  await tween(a, { x: x1, y: y1 }, 0.28, t => t); a.destroy(); sparks(to, 26, { x: x1, y: y1 }); SND.play('arrow_hit', .9);
+  SND.play('arrow', .9);
+  await tween(a, { x: x1, y: y1 }, 0.3, t => t * t); a.destroy(); sparks(to, 30, { x: x1, y: y1 }); SND.play('arrow_hit', 1);
 }
-async function shake() { for (let i = 0; i < 6; i++) { layers.board.x = (Math.random() - 0.5) * 18; layers.board.y = (Math.random() - 0.5) * 18; await wait(0.04); } layers.board.position.set(0, 0); }
+async function shake(p = 18) { for (let i = 0; i < 6; i++) { layers.board.x = (Math.random() - 0.5) * p; layers.board.y = (Math.random() - 0.5) * p; await wait(0.04); } layers.board.position.set(0, 0); }
 
 async function idleLoop() { while (true) { await wait(9 + Math.random() * 6); if (!S.busy && S.mode === 'base') hero.look(); } }
 </script>
