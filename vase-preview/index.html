@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#170e0a">
   <title>Odyssey: Way Home · Painted Odyssey</title>
   <link rel="icon" href="art/compass.webp">
+  <meta property="og:title" content="Odyssey: Way Home">
+  <meta property="og:image" content="https://vketom.github.io/odyssey-way-home/vase-preview/art/cover.webp">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600&display=swap">
   <link rel="stylesheet" href="stage.css">
   <script defer src="https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js"></script>
@@ -41,12 +43,30 @@
       </div>
     </footer>
   </div>
-  <div id="load"><button type="button" id="start" disabled>Loading Odyssey</button></div>
+  <section id="load" aria-label="Odyssey: Way Home">
+    <img class="cover" src="art/cover.webp" alt="Odysseus faces the Cyclops from his ship" fetchpriority="high" width="1080" height="1080">
+    <button type="button" id="start" disabled>Loading Odyssey</button>
+  </section>
+  <section id="celebration" aria-label="Spin result" hidden>
+    <div class="celebration-art">
+      <video id="win-film" src="art/bigwin_loop.mp4" poster="art/bigwin_loop_poster.webp" preload="none" loop muted playsinline aria-hidden="true"></video>
+      <div class="celebration-copy" role="status">
+        <img id="win-title" alt="">
+        <h2 id="win-text" hidden></h2>
+        <output id="win-amount" aria-live="off"></output>
+      </div>
+    </div>
+  </section>
   <dialog id="demo">
     <h2>Odyssey demo</h2>
     <button id="d-motion" type="button">Animate all symbols</button>
     <button id="d-big" type="button">Show a winning cascade</button>
     <button id="d-bonus" type="button">Fight the Cyclops</button>
+    <div class="win-tests" aria-label="Win animations">
+      <button type="button" data-win="big">Big win</button>
+      <button type="button" data-win="mega">Mega win</button>
+      <button type="button" data-win="epic">Epic win</button>
+    </div>
     <form method="dialog"><button type="submit">Close</button></form>
   </dialog>
   <dialog id="how">

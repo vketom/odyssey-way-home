@@ -6,6 +6,8 @@ const random = n => Math.floor(Math.random() * n)
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 const COLS = 6, ROWS = 5, FREE = 8, STEPS = 8, FRAME = 168
 const BETS = [.2, .5, 1, 2, 5, 10]
+const WIN_PLATES = { big: 'big_win', mega: 'mega_win', epic: 'epic_win', free: 'free_spins' }
+const WIN_TITLES = { big: 'Big win', mega: 'Mega win', epic: 'Epic win', free: 'Free spins', total: 'Total win' }
 const SYMBOLS = ['s_odysseus', 's_ship', 's_cyclops', 's_bow', 'l_amphora', 'l_helmet', 'l_wreath', 'l_trident', 's_owl', 'x_scatter']
 const PAY = { s_odysseus: 2.5, s_ship: 1.6, s_cyclops: 1.2, s_bow: 1, l_amphora: .5, l_helmet: .4, l_wreath: .3, l_trident: .25 }
 const BAG = SYMBOLS.flatMap((name, i) => Array([40,50,60,70,100,110,120,120,12,14][i]).fill(name))
@@ -244,16 +246,17 @@ function relayout() {
   const old=S.fmt
   S.fmt=fmt()
   const f=config[S.fmt], [width,height]=f.size, mobile=S.fmt==='mobile'
-  const dockH=mobile ? 115 : clamp(Math.round(151*(Math.min(W/width,H/height))),81,151)
+  const dock = $('dock')
+  const dockH=mobile ? Math.max(78,dock.offsetHeight) : clamp(Math.round(151*(Math.min(W/width,H/height))),81,151)
   const scale=mobile ? Math.min(W/width,(H-dockH+42)/height) : Math.min(W/width,H/height)
   const y=mobile ? 0 : Math.max(0,H-height*scale)
   root.scale.set(scale)
   root.position.set((W-width*scale)/2,y)
-  $('dock').style.setProperty('--dock-width',`${clamp(1156*scale,580,1170)}px`)
-  $('dock').style.setProperty('--dock-height',`${dockH}px`)
-  $('dock').style.setProperty('--spin-size',`${clamp(137*scale,65,137)}px`)
+  dock.style.setProperty('--dock-width',`${clamp(1156*scale,580,1170)}px`)
+  dock.style.setProperty('--dock-height',`${mobile?78:dockH}px`)
+  dock.style.setProperty('--spin-size',`${clamp(137*scale,65,137)}px`)
   const texture=PIXI.Texture.from(`${S.mode}-${S.fmt}`)
-  const floorCut = 1468
+  const floorCut = f.floorCut
   const floorBottom = H - dockH + 20
   layers.floor.visible = mobile && y + height * scale < floorBottom
   if (layers.floor.visible) {
@@ -277,14 +280,21 @@ function relayout() {
   const g=f.grid
   layers.mask.clear().rect(g.x,g.y,g.w,g.h).fill(0xffffff)
   board.forEach((col,c)=>col.forEach((s,r)=>{ if (s && !s.destroyed) setPosition(s,c,r) }))
-  if (hero) hero.place(hero===baseHero?f.baseHero:f.bow)
-  if (boss) boss.place(f.cyclops)
+  function atGround(box) {
+    if (!mobile) return box
+    const [x,top,w,h] = box
+    const extension = layers.floor.visible ? (floorBottom - height*scale) / scale : 0
+    const growth = Math.min(160,extension * .39)
+    const feet = Math.min(top + h + extension*.8,(H - dockH + 4) / scale)
+    return [x,feet - h - growth,w + growth*.26,h + growth]
+  }
+  if (hero) hero.place(atGround(hero===baseHero?f.baseHero:f.bow))
+  if (boss) boss.place(atGround(f.cyclops))
   ui.heroHP.position.set(...f.heroHP); ui.bossHP.position.set(...f.bossHP)
   ui.heroHP.scale.set(mobile ? 1.13 : 1)
   ui.bossHP.scale.set(mobile ? 1.13 : 1)
   ui.notice.position.set(...f.info)
   ui.notice.style.fontSize=mobile?76:68
-  layers.dim.clear().rect(0,0,width,height).fill(0x080403)
   layers.map.removeChildren().forEach(child=>child.destroy())
   layers.ship=null
   if (S.mode==='base') mapPath(layers.map,f)
@@ -320,7 +330,7 @@ function refresh() {
   $('minus').disabled ||= S.betI===0
   $('plus').disabled ||= S.betI===BETS.length-1
   for (const key of ['auto','turbo','boost']) $(key).setAttribute('aria-pressed',String(S[key]))
-  for (const id of ['d-motion','d-big','d-bonus']) $(id).disabled=S.busy || S.mode!=='base'
+  for (const button of $('demo').querySelectorAll('button[id], [data-win]')) button.disabled=S.busy || S.mode!=='base'
   updateShip()
 }
 
@@ -458,28 +468,42 @@ async function spin(force) {
   if (S.auto && S.mode==='base') setTimeout(()=>{ if (S.auto) spin() },time(.6)*1000)
 }
 
-async function plate(alias, caption, hold) {
-  const {win_plate:box}=config[S.fmt]
-  const group=new PIXI.Container()
-  const badge=new PIXI.Sprite(PIXI.Texture.from(alias))
-  badge.anchor.set(.5)
-  badge.scale.set(Math.min(box.w/badge.texture.width,box.h/badge.texture.height))
-  const words=label(caption,S.fmt==='mobile'?68:62)
-  words.y=badge.height/2+46
-  group.addChild(badge,words)
-  group.position.set(box.x+box.w/2,box.y+box.h/2)
-  group.alpha=0
-  layers.over.addChild(group)
-  await Promise.all([tween(group,{alpha:1},.24),tween(layers.dim,{alpha:.58},.24)])
-  await wait(hold)
-  await Promise.all([tween(group,{alpha:0},.25),tween(layers.dim,{alpha:0},.25)])
-  group.destroy({children:true})
+async function celebrate(tier, amount) {
+  const popup=$('celebration'), film=$('win-film'), badge=$('win-title'), title=$('win-text'), value=$('win-amount')
+  const cash=tier!=='free'
+  const name=WIN_TITLES[tier]
+  popup.dataset.film=String(cash)
+  popup.setAttribute('aria-label',name)
+  title.textContent=name
+  badge.hidden=!WIN_PLATES[tier]
+  title.hidden=!badge.hidden
+  if (!badge.hidden) {
+    badge.src=sharedUrl(`a/plate_${WIN_PLATES[tier]}.png`)
+    badge.alt=name
+  }
+  value.value=cash ? money(0) : `${amount} FREE SPINS`
+  popup.hidden=false
+  if (cash && !reduced.matches) film.play().catch(()=>{})
+  try {
+    if (cash) {
+      let current=0
+      const count={ get current(){ return current }, set current(next){ current=next; value.value=money(next) } }
+      SND.loop('coins',true,.35)
+      await tween(count,{current:amount},time(1.7),t=>1-(1-t)**2)
+      SND.play('tier',.7)
+    }
+    await wait(cash ? 1.25 : 1.55)
+  } finally {
+    SND.loop('coins',false)
+    film.pause()
+    popup.hidden=true
+  }
 }
 
-async function winPlate(prize) {
+async function winPlate(prize, tier) {
   SND.play('bigwin',.8)
   const ratio=prize/bet()
-  await Promise.all([plate(ratio>=60?'epic':ratio>=30?'mega':'big',money(prize),1.65),hero.action('victory')])
+  await Promise.all([celebrate(tier || (ratio>=60?'epic':ratio>=30?'mega':'big'),prize),hero.action('victory')])
 }
 
 async function arrow() {
@@ -504,7 +528,7 @@ async function bonus(preview = false) {
   const bow=new Character('odysseus_bow'), cyclops=new Character('cyclops')
   try {
     SND.play('bonus_hit',1)
-    await Promise.all([bow.init(),cyclops.init(),plate('free',`${FREE} FREE SPINS`,1.3)])
+    await Promise.all([bow.init(),cyclops.init(),celebrate('free',FREE)])
     const active=bow, enemy=cyclops
     S.mode='bonus'; S.fs=0; S.win=0
     baseHero.view.visible=false; baseHero.current?.stop()
@@ -542,7 +566,8 @@ async function bonus(preview = false) {
       }
     }
     if (!hp) { SND.play('blind',.8); await enemy.action('defeat',null,0,true) }
-    await plate('mega',money(total),1.5)
+    const ratio=total/bet()
+    await celebrate(ratio>=60?'epic':ratio>=30?'mega':ratio>=15?'big':'total',total)
   } catch (error) {
     console.error(error)
     status('Bonus unavailable')
@@ -602,6 +627,14 @@ function setupControls() {
   $('d-motion').onclick=()=>{ demo.close(); showcase() }
   $('d-big').onclick=()=>{ demo.close(); spin('big') }
   $('d-bonus').onclick=()=>{ demo.close(); bonus(true) }
+  for (const button of demo.querySelectorAll('[data-win]')) button.onclick=async()=>{
+    demo.close()
+    if (S.busy) return
+    S.busy=true; refresh()
+    const tier=button.dataset.win
+    try { await winPlate({big:18,mega:45,epic:90}[tier]*bet(),tier) }
+    finally { afterAction() }
+  }
   addEventListener('keydown',event=>{
     if (event.code==='Space' && !event.repeat && S.started && !document.querySelector('dialog[open]')
         && document.activeElement?.tagName!=='BUTTON') { event.preventDefault(); spin() }
@@ -621,13 +654,10 @@ async function startGame() {
   app.stage.addChild(layers.floor,root)
   layers.scene=new PIXI.Sprite()
   root.addChild(layers.scene)
-  for (const key of ['water','actors','cells','map','fx','over']) { layers[key]=new PIXI.Container(); root.addChild(layers[key]) }
+  for (const key of ['water','actors','cells','map','fx']) { layers[key]=new PIXI.Container(); root.addChild(layers[key]) }
   layers.mask=new PIXI.Graphics()
   root.addChild(layers.mask)
   layers.cells.mask=layers.mask
-  layers.dim=new PIXI.Graphics()
-  layers.dim.alpha=0
-  layers.over.addChild(layers.dim)
   ui={ notice:label('',68), heroHP:health('ODYSSEUS',5,0xbb8847), bossHP:health('POLYPHEMUS',3,0xbf5838) }
   ui.notice.alpha=0
   ui.heroHP.visible=ui.bossHP.visible=false
@@ -635,11 +665,9 @@ async function startGame() {
   const scenes=['base-desktop','base-mobile','bonus-desktop','bonus-mobile']
   for (const key of scenes) loadAsset(key,`art/${key}.webp`)
   for (const key of SYMBOLS) loadAsset(key,`symbols/${key}.webp`)
-  const plates={ big:'big_win',mega:'mega_win',epic:'epic_win',free:'free_spins' }
-  for (const [key,plate] of Object.entries(plates)) loadAsset(key,sharedUrl(`a/plate_${plate}.png`))
   loadAsset('ship','art/ship-marker.webp')
   baseHero=hero=new Character('odysseus_spear_v5')
-  await Promise.all([PIXI.Assets.load([...scenes,...SYMBOLS,...Object.keys(plates),'ship']),baseHero.init()])
+  await Promise.all([PIXI.Assets.load([...scenes,...SYMBOLS,'ship']),baseHero.init()])
   for (const key of SYMBOLS) {
     const atlas=PIXI.Texture.from(key)
     atlases.set(key,Array.from({length:16},(_,index)=>new PIXI.Texture({
