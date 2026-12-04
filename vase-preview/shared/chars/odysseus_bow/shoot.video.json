@@ -1,0 +1,27 @@
+{
+ "name": "shoot",
+ "fps": 30,
+ "frames": 150,
+ "size": [
+  796,
+  676
+ ],
+ "crop_px": [
+  0,
+  0,
+  795,
+  676
+ ],
+ "scale": 1.0,
+ "anchor_ground_px": [
+  300.7,
+  664.1
+ ],
+ "master_scale_in_frame": 0.40541,
+ "files": {
+  "packed": "shoot.packed.mp4"
+ },
+ "bytes": {
+  "packed": 818281
+ }
+}

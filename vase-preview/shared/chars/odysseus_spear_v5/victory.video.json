@@ -1,0 +1,27 @@
+{
+ "name": "victory",
+ "fps": 30,
+ "frames": 150,
+ "size": [
+  680,
+  1354
+ ],
+ "crop_px": [
+  0,
+  0,
+  679,
+  1354
+ ],
+ "scale": 1.0,
+ "anchor_ground_px": [
+  427.7,
+  1345.0
+ ],
+ "master_scale_in_frame": 0.60811,
+ "files": {
+  "packed": "victory.packed.mp4"
+ },
+ "bytes": {
+  "packed": 1131220
+ }
+}

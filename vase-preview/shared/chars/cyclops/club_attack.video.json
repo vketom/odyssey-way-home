@@ -1,0 +1,27 @@
+{
+ "name": "club_attack",
+ "fps": 30,
+ "frames": 150,
+ "size": [
+  960,
+  880
+ ],
+ "crop_px": [
+  0,
+  0,
+  960,
+  880
+ ],
+ "scale": 1.0,
+ "anchor_ground_px": [
+  489.1,
+  838.0
+ ],
+ "master_scale_in_frame": 0.40293,
+ "files": {
+  "packed": "club_attack.packed.mp4"
+ },
+ "bytes": {
+  "packed": 2271907
+ }
+}

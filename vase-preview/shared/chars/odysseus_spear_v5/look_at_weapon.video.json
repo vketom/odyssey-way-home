@@ -1,0 +1,27 @@
+{
+ "name": "look_at_weapon",
+ "fps": 30,
+ "frames": 150,
+ "size": [
+  446,
+  756
+ ],
+ "crop_px": [
+  0,
+  0,
+  446,
+  756
+ ],
+ "scale": 1.0,
+ "anchor_ground_px": [
+  262.7,
+  748.5
+ ],
+ "master_scale_in_frame": 0.44066,
+ "files": {
+  "packed": "look_at_weapon.packed.mp4"
+ },
+ "bytes": {
+  "packed": 826454
+ }
+}
