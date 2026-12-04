@@ -738,12 +738,12 @@ function playLoop(name, sp){
   C.loopOn = true; C.busy = true; const gl = C.gl, v = C.v; v.loop = true; let shown = false;
   const tick = () => { if (!C.loopOn) return;
     if (v.readyState >= 2){ gl.uniform1f(gl._g, PORT ? 1.1 : 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!shown && v.currentTime > .05){ shown = true; C.el.style.opacity = 1; sp.style.visibility = 'hidden'; } }
+      if (!shown && v.currentTime > .05){ shown = true; C.el.style.transition = 'opacity .6s ease-out'; C.el.style.opacity = 1; sp.style.visibility = 'hidden'; } }
     requestAnimationFrame(tick); };
   const start = () => { if (!C.loopOn) return; placeClip(C, sp); gl.viewport(0, 0, C.el.width, C.el.height); v.muted = true; v.play().then(() => { C.needTap = false; crumb('idle play'); requestAnimationFrame(tick); }).catch(e => { C.loopOn = false; C.busy = false; C.needTap = true; crumb('idle blocked ' + e.name); }); };
   C.sp = sp; C.metaOk ? start() : (C.onReady = start);
 }
-function stopLoop(name){ const C = CLIPS[name]; if (!C || !C.loopOn) return; C.loopOn = false; C.busy = false; C.v.pause(); C.v.loop = false; C.el.style.opacity = 0; if (C.sp) C.sp.style.visibility = ''; C.gl.uniform1f(C.gl._g, 1); }
+function stopLoop(name){ const C = CLIPS[name]; if (!C || !C.loopOn) return; C.loopOn = false; C.busy = false; C.v.pause(); C.v.loop = false; C.el.style.transition = ''; C.el.style.opacity = 0; if (C.sp) C.sp.style.visibility = ''; C.gl.uniform1f(C.gl._g, 1); }
 // phone: turbo + autoplay sit exactly halfway between BUY BONUS and the bottom bar
 function placeCoins(){ const t = $('#turbo'), a = $('#auto'); if (!PORT){ t.style.top = a.style.top = ''; return; }
   const b = $('#buy'), bar = $('#bar'), y = Math.round((b.offsetTop + b.offsetHeight + bar.offsetTop) / 2 - t.offsetHeight / 2); t.style.top = a.style.top = y + 'px'; }
@@ -1056,11 +1056,10 @@ async function endBonus(){
   gsap.to('#hpwrap,#hhp,#fsBadge',{opacity:0,duration:.4});
   if (S.fireTw) S.fireTw.kill(); gsap.to('#fire',{opacity:0,duration:.6});
   await gsap.to(heroEl,{x:-380,opacity:0,duration:.4}).then();
-  stage.classList.remove('bonus'); heroEl.src = 'img/c_odysseus.webp';
-  gsap.to(heroEl,{x:0,opacity:1,duration:.6,ease:'power3.out'});
+  stage.classList.remove('bonus'); heroEl.src = 'img/c_odysseus.webp'; heroLive();
   gsap.to('#bgCave',{opacity:0,duration:.8}); gsap.to('#map',{x:0,opacity:1,duration:.6,delay:.3});
   S.inBonus = false; S.step = 0; placeShip(); S.busy = false; lock(false); SND.music('m_base'); SND.ambience(true);
-  setTimeout(unloadClips, 1500); setTimeout(() => { playLoop('heroIdle', heroEl); bgVideo(true); }, 900);
+  setTimeout(unloadClips, 1500); bgVideo(true);
 }
 
 /* ---------- start ---------- */
@@ -1071,15 +1070,17 @@ function motes(){ const box = $('#motes'), n = LITE ? 14 : 26;
   for (let i = 0; i < n; i++){ const m = document.createElement('i'); const sz = 3 + Math.random()*6;
     m.style.cssText = `left:${Math.random()*100}%;width:${sz}px;height:${sz}px;--dx:${(Math.random()-.5)*160}px;--h:${500 + Math.random()*700}px;animation-duration:${9 + Math.random()*10}s;animation-delay:${-Math.random()*18}s`;
     box.appendChild(m); } }
+// main screen: no still Odysseus first; the live clip fades in, the still shows only if the clip has not started in 3 s
+function heroLive(){ gsap.killTweensOf(heroEl); gsap.set(heroEl,{x:0,opacity:0}); playLoop('heroIdle', heroEl);
+  setTimeout(() => { const C = CLIPS.heroIdle; if (!S.inBonus && !(C.loopOn && C.el.style.opacity === '1')){ crumb('hero still'); gsap.to(heroEl,{opacity:1,duration:.5}); } }, 3000); }
 function intro(){
   crumb('intro'); placeCoins(); setTimeout(prefetchCut, 2500);
-  motes(); bgVideo(true); setTimeout(() => playLoop('heroIdle', heroEl), 1400);
+  motes(); bgVideo(true); heroLive();
   buildMap();
   S.board = [...Array(COLS)].map(()=>[...Array(ROWS)].map(()=>{ let k; do { k = rnd(false); } while (k==='x_scatter'); return makeSym(k); }));
   // avoid a paying first board
   dropIn(S.board, .09);
   gsap.from('#logo',{y:-120,opacity:0,duration:.9,ease:'back.out(1.4)'});
-  gsap.from('#hero',{x:-300,opacity:0,duration:.9,ease:'power3.out',delay:.2});
   gsap.from('#map',{x:300,opacity:0,duration:.9,ease:'power3.out',delay:.3});
   gsap.to('#logo',{y:'+=6',duration:2.4,yoyo:true,repeat:-1,ease:'sine.inOut',delay:1});
 }
