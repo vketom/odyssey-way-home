@@ -7,60 +7,82 @@
 </head>
 <body>
 <title>Odyssey: Way Home</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="a/cover_land.webp" fetchpriority="high" media="(min-aspect-ratio: 9/10)">
 <link rel="preload" as="image" href="a/cover_port.webp" fetchpriority="high" media="(max-aspect-ratio: 9/10)">
 <link rel="preload" as="image" href="a/logo.webp" fetchpriority="high">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600&display=swap">
 <style>
-:root { --bg: #0e0a08; --fg: #f1e6d3; --muted: #a8977f; color-scheme: dark; }
+:root { --bg: #0e0a08; --fg: #f1e6d3; --gold: #ffd98a; --rim: #c8862f; color-scheme: dark; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--fg); overflow: hidden; font: 13px/1.4 Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 #game { position: fixed; inset: 0; }
 #game canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+/* cover: one image per orientation (only that one downloads), the logo, a ship sailing along the progress bar */
 #load { position: fixed; inset: 0; background: #1a0f09; overflow: hidden; transition: opacity .45s; z-index: 5; }
 #load.out { opacity: 0; pointer-events: none; }
-#load .cov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#load .port { display: none; }
-#load .port { object-position: 34% 50%; }
-@media (max-aspect-ratio: 9/10) { #load .land { display: none; } #load .port { display: block; } }
-#load .logo { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 4.5vh); transform: translateX(-50%); width: min(62vw, 640px); filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
-#load .foot { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 6vh); transform: translateX(-50%); display: grid; justify-items: center; gap: 14px; }
-#load .bar { width: min(56vw, 420px); height: 8px; border-radius: 6px; background: rgba(20,12,8,.75); border: 1px solid #c8862f; overflow: hidden; }
-#load .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b5521f, #f3c56a); transition: width .3s; }
-#load .tap { font: 700 clamp(18px, 2.6vw, 26px) Cinzel, serif; letter-spacing: .22em; color: #ffd98a; padding: 12px 30px; border: 2px solid #c8862f; border-radius: 40px; background: rgba(22,13,8,.82); text-shadow: 0 2px 8px #000, 0 0 18px rgba(0,0,0,.8); visibility: hidden; }
-#load.ready { cursor: pointer; } #load.ready .bar { display: none; } #load.ready .tap { visibility: visible; animation: tapPulse 1.3s ease-in-out infinite; }
+#load picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 34% 50%; }
+#load .logo { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 3.5vh); transform: translateX(-50%); width: min(70vw, 600px); filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); }
+#load .foot { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 7vh); transform: translateX(-50%); display: grid; justify-items: center; gap: 12px; }
+#load .bar { position: relative; width: min(66vw, 480px); height: 14px; border-radius: 9px; background: #140c07; border: 2px solid var(--rim); box-shadow: 0 0 0 3px #140c07, 0 0 0 4px #7a4a1e, 0 8px 18px rgba(0,0,0,.65); }
+#load .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 7px; background: linear-gradient(90deg, #8e2f12, #d9692a 55%, #ffd98a); transition: width .35s; }
+#load .bar b { position: absolute; top: 50%; left: 0; width: 62px; height: 52px; transform: translate(-50%, -78%); background: url(a/ship.webp) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); transition: left .35s; }
+#load .pct { font: 700 13px Cinzel, Georgia, serif; letter-spacing: .26em; color: #f3d29a; text-shadow: 0 2px 6px #000; }
+#load .tap { display: none; white-space: nowrap; font: 700 clamp(17px, 4.4vw, 24px) Cinzel, Georgia, serif; letter-spacing: .2em; color: var(--gold); padding: 12px 34px; border: 2px solid var(--rim); border-radius: 40px; background: rgba(22,13,8,.86); box-shadow: 0 0 0 3px rgba(22,13,8,.86), 0 0 0 4px #7a4a1e; text-shadow: 0 2px 8px #000; }
+#load.ready { cursor: pointer; } #load.ready .bar, #load.ready .pct { display: none; } #load.ready .tap { display: block; animation: tapPulse 1.3s ease-in-out infinite; }
 #load .err { color: #f1e6d3; font: 600 14px Inter, sans-serif; text-shadow: 0 1px 4px #000; max-width: 80vw; text-align: center; }
-@keyframes tapPulse { 50% { opacity: .5; } }
+@keyframes tapPulse { 50% { opacity: .55; transform: scale(.97); } }
 #tools { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 10px); display: flex; gap: 8px; }
-@media (max-aspect-ratio: 9/10) { #tools { left: auto; right: calc(env(safe-area-inset-right, 0px) + 10px); } }
-#tools button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #c8862f; background: radial-gradient(circle at 50% 38%, #3a2416, #160d08); color: #ffd98a; font: 700 18px Cinzel, Georgia, serif; display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.55); padding: 0; }
+#tools button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--rim); background: radial-gradient(circle at 50% 38%, #3a2416, #160d08); color: var(--gold); font: 700 18px Cinzel, Georgia, serif; display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.55); padding: 0; }
 #tools button[aria-pressed="true"] { color: #7a5a3a; }
 #how { position: fixed; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86vw, 460px); padding: 20px 22px; background: rgba(16,11,8,.96); border: 1px solid #8a5a2e; border-radius: 14px; color: var(--fg); font: 14px/1.5 Inter, sans-serif; }
 #how h2 { font: 700 18px Cinzel, serif; color: #f3c56a; margin: 0 0 8px; letter-spacing: .06em; } #how p { margin: 0 0 10px; }
-#how button { font: 600 13px Inter, sans-serif; color: var(--fg); background: #241811; border: 1px solid #5b4330; border-radius: 10px; padding: 9px 14px; cursor: pointer; }
-#demo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 8px; padding: 16px; background: rgba(16,11,8,.94); border: 1px solid #8a5a2e; border-radius: 14px; min-width: 220px; }
+#how button, #demo button { font: 600 13px Inter, sans-serif; color: var(--fg); background: #241811; border: 1px solid #5b4330; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+#demo { position: fixed; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 8px; padding: 16px; background: rgba(16,11,8,.94); border: 1px solid #8a5a2e; border-radius: 14px; min-width: 220px; }
 #demo b { font: 700 14px Cinzel, serif; color: #f3c56a; text-align: center; letter-spacing: .08em; margin-bottom: 4px; }
-#demo button { font: 600 13px Inter, sans-serif; color: var(--fg); background: #241811; border: 1px solid #5b4330; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
 #demo button:hover { border-color: #c8732e; }
+/* wins and the free spins plate: the painted celebration film, the plate, the count, tap to continue */
+#cele { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(16,7,4,.82); cursor: pointer; }
+#cele .art { position: relative; width: min(96vw, 140vh, 920px); aspect-ratio: 3 / 2; animation: celeIn .45s cubic-bezier(.2,.9,.35,1.2) both; }
+#cele video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+#cele[data-film="false"] video { display: none; }
+#cele img { position: absolute; left: 50%; top: 46%; width: 62%; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 12px #000); animation: celePlate .6s cubic-bezier(.2,.9,.35,1.3) .15s both; }
+#cele output { position: absolute; left: 0; right: 0; top: 70%; text-align: center; white-space: nowrap; font: 700 clamp(28px, 6.4vw, 66px) Cinzel, Georgia, serif; color: #ffe0a0; text-shadow: 0 3px 0 #3a1a08, 0 0 22px #000, 0 0 8px #000; }
+#cele .tap { position: absolute; left: 50%; top: 92%; transform: translateX(-50%); white-space: nowrap; font: 700 clamp(13px, 2.6vw, 18px) Cinzel, Georgia, serif; letter-spacing: .24em; color: var(--gold); text-shadow: 0 2px 6px #000; opacity: 0; transition: opacity .3s; }
+#cele.can .tap { opacity: 1; animation: tapPulse 1.3s ease-in-out infinite; }
+@keyframes celeIn { from { transform: scale(.7); opacity: 0; } }
+@keyframes celePlate { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
+#trans { position: fixed; inset: 0; z-index: 4; background: #0b0604; overflow: hidden; animation: fadeIn .35s both; }
+#trans picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: kb 3.2s ease-out both; }
+#trans .mid { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.5vh; }
+#trans .plate { width: min(62vw, 760px, 70vh); filter: drop-shadow(0 8px 18px #000); animation: celePlate2 .7s cubic-bezier(.2,.9,.35,1.3) .2s both; }
+#trans .cap { font: 700 clamp(22px, 4vw, 44px) Cinzel, Georgia, serif; letter-spacing: .12em; color: #ffe0a0; text-shadow: 0 3px 0 #3a1a08, 0 0 18px #000; white-space: nowrap; animation: fadeIn .5s .6s both; }
+#trans.out { animation: fadeOut .45s both; }
+@keyframes kb { from { transform: scale(1.12); } }
+@keyframes fadeIn { from { opacity: 0; } } @keyframes fadeOut { to { opacity: 0; } }
+@keyframes celePlate2 { from { transform: scale(.3); opacity: 0; } }
 [hidden] { display: none !important; }
 </style>
 <div id="game"></div>
 <div id="load">
-  <img class="cov land" src="a/cover_land.webp" alt="" fetchpriority="high">
-  <img class="cov port" src="a/cover_port.webp" alt="" fetchpriority="high">
-  <img class="logo" src="a/logo.webp" alt="Odyssey">
-  <div class="foot"><div class="bar"><i></i></div><div class="tap">TAP TO PLAY</div></div>
+  <picture><source media="(max-aspect-ratio: 9/10)" srcset="a/cover_port.webp"><img src="a/cover_land.webp" alt="" fetchpriority="high"></picture>
+  <img class="logo" src="a/logo.webp" alt="Odyssey: Way Home">
+  <div class="foot"><div class="bar"><i></i><b></b></div><div class="pct">LOADING</div><div class="tap">TAP TO PLAY</div></div>
 </div>
 <nav id="tools" hidden><button id="t-menu" type="button" aria-label="Menu">☰</button><button id="t-info" type="button" aria-label="Rules">i</button><button id="t-snd" type="button" aria-label="Sound" aria-pressed="false">♫</button></nav>
 <div id="how" hidden>
   <h2>How to play</h2>
   <p>6×5 reels, pays anywhere: eight or more matching symbols win, winners shatter and new ones fall in. The owl multiplies the win.</p>
-  <p>Every winning spin moves the ship along the path from Troy. Eight steps reach the Cyclops; three compass scatters or Buy Bonus also start the fight.</p>
-  <p>The fight: 8 free spins. Every win is an arrow into Polyphemus, three hits blind him.</p>
+  <p>Every winning spin moves the ship one step on the map. Eight steps reach the Cyclops; three compass scatters or the Bonus button start the fight at once.</p>
+  <p>Boost: scatters come twice as often, the bet is 25% higher. The fight: 8 free spins, every win is an arrow into Polyphemus, three hits blind him.</p>
   <button id="how-x" type="button">Close</button>
 </div>
+<div id="cele" hidden><div class="art"><video id="cele-film" loop muted playsinline preload="none"></video><img id="cele-plate" alt=""><output id="cele-amt"></output><div class="tap">TAP TO CONTINUE</div></div></div>
+<div id="trans" hidden><picture><source media="(max-aspect-ratio: 9/10)" data-srcset="a/fight_port.webp"><img data-src="a/fight_land.webp" alt=""></picture><div class="mid"><img class="plate" data-src="a/plate_free_spins.webp" alt="Free spins"><div class="cap">8 FREE SPINS</div></div></div>
 <div id="demo" hidden>
   <b>MENU · DEMO</b>
   <button id="d-big">Большой выигрыш</button>
@@ -203,34 +225,35 @@ const SND = (() => {
 // animated characters (packed video), win plates and the Cyclops health plate.
 // ---------------- helpers ----------------
 const abs = u => new URL(u, location.href).href;
-const wait = s => new Promise(r => setTimeout(r, s * 1000));
+const wait = s => new Promise(r => setTimeout(r, s * 1000 * (S.turbo ? 0.6 : 1)));
+const sleep = s => new Promise(r => setTimeout(r, s * 1000));
 const rnd = n => Math.floor(Math.random() * n);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const loaded = new Set();
 function addAsset(alias, src) { if (!loaded.has(alias)) { PIXI.Assets.add({ alias, src: abs(src) }); loaded.add(alias); } }
 const tweens = [];
 function tween(o, to, dur, ease = t => 1 - Math.pow(1 - t, 3)) {
   return new Promise(res => { const from = {}; for (const k in to) from[k] = o[k];
-    tweens.push({ o, from, to, dur: Math.max(dur, 0.001), t: 0, ease, res }); });
+    tweens.push({ o, from, to, dur: Math.max(dur * (S.turbo ? 0.6 : 1), 0.001), t: 0, ease, res }); });
 }
 const EASE_IN = t => t * t * t, BOUNCE = t => { const c = 1.70158 * 1.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const money = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const FONT = 'Cinzel, Georgia, serif';
+const $ = id => document.getElementById(id);
 
 // ---------------- game data ----------------
 const SYMS = ['s_odysseus', 's_ship', 's_cyclops', 's_bow', 'l_amphora', 'l_helmet', 'l_wreath', 'l_trident', 's_owl', 'x_scatter'];
 const PAY = { s_odysseus: 2.5, s_ship: 1.6, s_cyclops: 1.2, s_bow: 1.0, l_amphora: 0.5, l_helmet: 0.4, l_wreath: 0.3, l_trident: 0.25 };
 const WEIGHT = { s_odysseus: 4, s_ship: 5, s_cyclops: 6, s_bow: 7, l_amphora: 10, l_helmet: 11, l_wreath: 12, l_trident: 12, s_owl: 1.2, x_scatter: 1.4 };
-const MIN_COUNT = 8, COLS = 6, ROWS = 5, FREE = 8;
+const MIN_COUNT = 8, COLS = 6, ROWS = 5, FREE = 8, STEPS = 8;
 const BETS = [0.2, 0.5, 1, 2, 5, 10];
 const bag = []; for (const s of SYMS) for (let i = 0; i < WEIGHT[s] * 10; i++) bag.push(s);
-const pick = () => bag[rnd(bag.length)];
+const S = { bg: 'base', balance: 1000, betI: 2, win: 0, busy: false, mode: 'base', auto: false, turbo: false, boost: false, force: null, fmt: null, fs: 0, steps: 0 };
+const pick = () => (S.boost && Math.random() < 0.016) ? 'x_scatter' : bag[rnd(bag.length)];
 const DUR = { collect: 0.55, disappear: 0.4 };
-
-const S = { bg: 'base', balance: 1000, betI: 2, win: 0, busy: false, mode: 'base', auto: false, force: null, fmt: null, fs: 0, steps: 0 };
-const MAP = ['TROY', 'CYCLOPS', 'SIRENS', 'SCYLLA', 'ITHACA'], STEPS = 8;
-const G = () => (SU[sceneKey()] && SU[sceneKey()].grid) || L[S.fmt].grid;
-let app, L, SU, root, layers = {}, grid = [], hero, side, ui = {};
-const sceneKey = () => `${S.bg}_${S.fmt}`;
+const bet = () => BETS[S.betI] * (S.boost ? 1.25 : 1);
+let app, LAY, root, layers = {}, grid = [], hero, side, ui = {}, V = null, CAST = null;
+const P = () => S.fmt === 'mobile' ? 'm' : 'd';
 
 // ---------------- characters (AI clips as packed H.264 video, 30 fps) ----------------
 class Character {
@@ -256,65 +279,94 @@ class Character {
     await ended; if (!hold && this.cur === st) await this.idle();
   }
 }
+function bonusCast() {
+  if (!CAST) { const bow = new Character('odysseus_bow', ['shoot', 'hit']), cyc = new Character('cyclops', ['roar', 'club_attack', 'eye_hit', 'defeat']);
+    CAST = { bow, cyc, ready: Promise.all([bow.load(true), cyc.load(true)]) }; CAST.ready.catch(() => { CAST = null; }); }
+  return CAST;
+}
+
+// ---------------- assets: only what the first screen needs, the rest after TAP ----------------
+const IMG = ['d_base', 'd_bonus', 'm_base', 'm_bonus', 'm_temple', 'm_route', 'top_m', 'bar_m', 'bar_c', 'btn_black', 'btn_red', 'b_turbo', 'b_auto',
+  'spin', 'minus', 'plus', 'logo', 'plaque', 'plate_free_spins'];
+function register() {
+  for (const n of IMG) addAsset(n, `a/${n}.webp`);
+  for (const n of ['back_d_base', 'back_d_bonus', 'back_m_base', 'back_m_bonus']) addAsset(n, `a/${n}.jpg`);
+  for (const n of SYMS) addAsset('sym_' + n, `syms/${n}.webp`);
+}
+const NEED = { mobile: ['m_base', 'back_m_base', 'm_temple', 'm_route', 'top_m', 'bar_m', 'logo'], desktop: ['d_base', 'back_d_base', 'bar_c'] };
+const COMMON = ['btn_black', 'btn_red', 'b_turbo', 'b_auto', 'spin', 'minus', 'plus', 'plaque', ...SYMS.map(n => 'sym_' + n)];
+const fmtNow = () => innerWidth / innerHeight < 0.9 ? 'mobile' : 'desktop';
+const ensure = () => PIXI.Assets.load(NEED[fmtNow()]);
 
 // ---------------- boot ----------------
 (async () => {
-  const [lay, su] = await Promise.all([fetch('layout.json').then(r => r.json()), fetch('scene_ui.json').then(r => r.json()),
-    document.fonts.load('700 40px Cinzel').catch(() => {}), document.fonts.load('600 20px Cinzel').catch(() => {})]);
-  L = lay; SU = su;
+  const lay = fetch('layout4.json').then(r => r.json());
   app = new PIXI.Application();
-  await app.init({ resizeTo: document.getElementById('game'), background: '#0e0a08', antialias: true, autoDensity: true, resolution: Math.min(devicePixelRatio || 1, 2) });
-  document.getElementById('game').appendChild(app.canvas);
+  await app.init({ resizeTo: $('game'), background: '#0e0a08', antialias: true, autoDensity: true, resolution: Math.min(devicePixelRatio || 1, 2) });
+  $('game').appendChild(app.canvas);
   app.ticker.add(t => { const dt = t.deltaMS / 1000;
     for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t += dt; const k = Math.min(1, w.t / w.dur), e = w.ease(k);
       for (const key in w.to) w.o[key] = w.from[key] + (w.to[key] - w.from[key]) * e; if (k >= 1) { tweens.splice(i, 1); w.res(); } } });
-  const fmt0 = innerWidth / innerHeight < 0.9 ? 'mobile' : 'desktop';
-  const first = [`scene_base_${fmt0}`, `back_base_${fmt0}`];
-  for (const n of ['scene_base_desktop', 'scene_base_mobile', 'back_base_desktop', 'back_base_mobile']) addAsset(n, `a/${n}.jpg`);
-  for (const n of ['plate_big_win', 'plate_mega_win', 'plate_epic_win', 'plate_free_spins']) addAsset(n, `a/${n}.png`);
-  for (const n of SYMS) addAsset('sym_' + n, `syms/${n}.webp`);
-  addAsset('btn_buy', 'a/btn_buy_bonus.png'); addAsset('ship_marker', 'a/ship_marker.webp');
+  register();
   hero = new Character('odysseus_spear_v5', ['look_at_weapon', 'victory']);
-  const bar = document.querySelector('#load .bar i'); let done = 0; const all = [...first, 'plate_big_win', 'plate_mega_win', 'plate_epic_win', 'plate_free_spins', 'btn_buy', 'ship_marker', ...SYMS.map(n => 'sym_' + n)];
-  const step = p => p.then(r => { done++; bar.style.width = Math.round(done / (all.length + 1) * 100) + '%'; return r; });
-  await Promise.all([...all.map(n => step(PIXI.Assets.load(n))), step(hero.load(false).catch(e => { console.error(e); window.__videoError = String(e); }))]);
-  PIXI.Assets.load(['scene_base_desktop', 'scene_base_mobile', 'back_base_desktop', 'back_base_mobile']).then(() => layout()).catch(() => {});
-  await PIXI.Assets.load(['scene_base_desktop', 'scene_base_mobile', 'back_base_desktop', 'back_base_mobile']);
+  const list = [...NEED[fmtNow()], ...COMMON];
+  const fill = document.querySelector('#load .bar i'), boat = document.querySelector('#load .bar b'), pct = document.querySelector('#load .pct');
+  let done = 0; const total = list.length + 3;
+  const step = p => p.then(r => { done++; const v = Math.round(done / total * 100); fill.style.width = v + '%'; boat.style.left = v + '%'; pct.textContent = 'LOADING ' + v + '%'; return r; });
+  await Promise.all([...list.map(n => step(PIXI.Assets.load(n))), step(lay.then(j => { LAY = j; })),
+    step(Promise.all([document.fonts.load('700 40px Cinzel'), document.fonts.load('600 20px Cinzel')]).catch(() => {})),
+    step(hero.load(false).catch(e => { console.error(e); window.__videoError = String(e); }))]);
   build();
-  window.addEventListener('resize', () => layout());
+  window.addEventListener('resize', () => ensure().then(layout));
   layout();
-  { const ld = document.getElementById('load'); ld.classList.add('ready');
-    ld.addEventListener('click', () => { ld.classList.add('out'); setTimeout(() => ld.hidden = true, 500); document.getElementById('tools').hidden = false; SND.start(); }, { once: true }); }
+  const ld = $('load'); ld.classList.add('ready');
+  ld.addEventListener('click', () => { ld.classList.add('out'); setTimeout(() => ld.hidden = true, 500); $('tools').hidden = false; SND.start(); }, { once: true });
   window.__proto = { ready: true, S };
   if (window.__videoError) { const e = document.createElement('div'); e.className = 'err'; e.textContent = 'Видео персонажей не загрузилось: ' + window.__videoError; document.querySelector('#load .foot').appendChild(e); }
-  hero.clip('victory'); hero.clip('look_at_weapon');
+  // the rest in the background: the other format, the fight, the wins
   idleLoop();
-  // bonus assets in the background, so the feature starts without a wait
-  const bn = ['scene_bonus_desktop', 'scene_bonus_mobile', 'back_bonus_desktop', 'back_bonus_mobile']; for (const n of bn) addAsset(n, `a/${n}.jpg`);
-  PIXI.Assets.load(bn).catch(() => {});
+  setTimeout(() => {
+    hero.clip('victory'); hero.clip('look_at_weapon');
+    PIXI.Assets.load([...NEED[fmtNow() === 'mobile' ? 'desktop' : 'mobile'], 'd_bonus', 'm_bonus', 'back_d_bonus', 'back_m_bonus', 'plate_free_spins']).catch(() => {});
+    for (const n of ['big_win', 'mega_win', 'epic_win', 'free_spins']) { const i = new Image(); i.src = `a/plate_${n}.webp`; }
+    document.querySelectorAll('#trans [data-src]').forEach(e => { e.src = e.dataset.src; });
+    document.querySelectorAll('#trans [data-srcset]').forEach(e => { e.srcset = e.dataset.srcset; });
+    const f = $('cele-film'); f.poster = 'a/bigwin_loop_poster.webp'; f.src = 'a/bigwin_loop.mp4'; f.preload = 'auto';
+  }, 600);
+  setTimeout(() => bonusCast(), 2500);
 })().catch(e => { document.querySelector('#load .foot').textContent = 'Ошибка: ' + e.message; window.__proto = { error: e.message }; console.error(e); });
 
 // ---------------- scene ----------------
 function build() {
   root = new PIXI.Container(); app.stage.addChild(root);
-  // backdrop: the same scene, darkened, fills the window outside the stage (no black bars on any screen)
-  app.stage.addChildAt(layers.back = new PIXI.Container(), 0);
-  layers.back.addChild(layers.backSprite = new PIXI.Sprite());
-  for (const n of ['bg', 'map', 'hero', 'side', 'board', 'fx', 'ui', 'over']) { layers[n] = new PIXI.Container(); root.addChild(layers[n]); }
-  layers.bg.addChild(layers.bgSprite = new PIXI.Sprite());
-  layers.heroMask = new PIXI.Graphics(); root.addChild(layers.heroMask);
-  buildMap();
-  layers.bgNext = new PIXI.Sprite(); layers.bgNext.alpha = 0; layers.bg.addChild(layers.bgNext);
+  app.stage.addChildAt(layers.back = new PIXI.Sprite(), 0);
+  for (const n of ['bgWrap', 'route', 'hero', 'side', 'temple', 'board', 'fx', 'ui']) { layers[n] = new PIXI.Container(); root.addChild(layers[n]); }
+  const W = layers.bgWrap; W.addChild(layers.bg = new PIXI.Sprite());
+  layers.sea = new PIXI.Sprite(); layers.seaMask = new PIXI.Graphics(); W.addChild(layers.sea, layers.seaMask); layers.sea.mask = layers.seaMask;
+  layers.seaMap = new PIXI.Sprite(seaTex()); layers.seaMap.renderable = false; root.addChild(layers.seaMap);
+  layers.sea.filters = [new PIXI.DisplacementFilter({ sprite: layers.seaMap, scale: { x: 7, y: 2 } })];
+  W.addChild(layers.bgNext = new PIXI.Sprite()); layers.bgNext.alpha = 0;
+  layers.temple.addChild(layers.templeSpr = new PIXI.Sprite(), layers.logo = new PIXI.Sprite());
+  layers.logo.anchor.set(0.5);
   layers.hero.addChild(hero.c);
   layers.cells = new PIXI.Container(); layers.board.addChild(layers.cells);
   layers.mask = new PIXI.Graphics(); layers.board.addChild(layers.mask); layers.cells.mask = layers.mask;
+  buildRoute();
   for (let c = 0; c < COLS; c++) { grid[c] = []; for (let r = 0; r < ROWS; r++) grid[c][r] = makeSym(pick()); }
   buildUI();
-  layers.over.addChild(layers.dim = new PIXI.Graphics()); layers.dim.alpha = 0;
-  layers.over.addChild(layers.plate = new PIXI.Container());
 }
+function seaTex() {
+  const W = 256, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), d = g.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, a = 2 * Math.PI;
+    d.data[i] = 128 + 110 * Math.sin(a * (y / H * 6 + Math.sin(a * x / W * 2) * 0.35));
+    d.data[i + 1] = 128 + 70 * Math.sin(a * (x / W * 3 + y / H * 2)); d.data[i + 2] = 128; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); const t = PIXI.Texture.from(c); t.source.addressMode = 'repeat'; return t;
+}
+PIXI.Ticker.shared.add(t => { const m = layers.seaMap; if (m) { m.x -= t.deltaMS * 0.018; m.y -= t.deltaMS * 0.006; } });
+// water areas in texture pixels of each painting
+const SEA = { d_base: [[0, 642, 446, 140]], d_bonus: [[1470, 510, 330, 140]], m_base: [[70, 730, 1010, 690]], m_bonus: [[700, 560, 380, 50]] };
 
-// symbols: 4x4 painted motion atlases (168 px frames), recoloured to the vase palette; motion is code
+// symbols: 4x4 painted motion atlases (168 px frames) in the vase palette; motion is code
 const SYMF = {}; let GLOW = null;
 function symFrames(n) {
   if (!SYMF[n]) { const src = PIXI.Texture.from('sym_' + n).source;
@@ -339,138 +391,170 @@ function playSym(s, anim, loop = false) {
   else if (anim === 'land') { a.scale.set(1.12, 0.88); tween(a.scale, { x: 1, y: 1 }, 0.28, BOUNCE); }
   else if (anim === 'highlight') { s.pulse = 1; a.loop = true; a.play(); }
   else if (anim === 'inactive') { a.gotoAndStop(0); tween(a, { alpha: 0.32 }, 0.2); s.glow.alpha = 0; }
-  else if (anim === 'win') { a.loop = true; a.play(); s.glow.alpha = 1; tween(a.scale, { x: 1.22, y: 1.22 }, 0.16).then(() => tween(a.scale, { x: 1.1, y: 1.1 }, 0.3)); }
+  else if (anim === 'win') { a.loop = true; a.play(); s.glow.alpha = 1; tween(a.scale, { x: 1.22, y: 1.22 }, 0.16).then(() => !s.destroyed && tween(a.scale, { x: 1.1, y: 1.1 }, 0.3)); }
   else if (anim === 'collect') { tween(a.scale, { x: 1.3, y: 1.3 }, 0.2); tween(s.glow.scale, { x: 1.4, y: 1.4 }, 0.4); }
   else if (anim === 'disappear') { a.stop(); tween(a.scale, { x: 0, y: 0 }, 0.34, EASE_IN); tween(a, { alpha: 0 }, 0.34); tween(s.glow, { alpha: 0 }, 0.3); }
   else if (anim === 'multiplier') { a.loop = true; a.play(); s.glow.alpha = 1; a.scale.set(1.45); tween(a.scale, { x: 1.08, y: 1.08 }, 0.5, BOUNCE); }
   else if (anim === 'special') { s.pulse = 2; a.loop = true; a.play(); }
 }
 PIXI.Ticker.shared.add(() => { if (!layers.cells) return; const t = performance.now() / 1000;
-  for (const s of layers.cells.children) { if (!s.pulse) continue; const w = Math.sin((t + s.t0) * (s.pulse === 2 ? 3.2 : 6));
+  for (const s of layers.cells.children) { if (!s.pulse || s.destroyed) continue; const w = Math.sin((t + s.t0) * (s.pulse === 2 ? 3.2 : 6));
     s.art.scale.set(1.04 + 0.05 * w); s.glow.alpha = 0.55 + 0.35 * w; if (s.pulse === 2) s.glow.rotation = t; } });
 
-function buildMap() {
-  const m = layers.map; m.labels = MAP.map(n => { const t = txt(n, 24, 0xf3d29a); t.anchor.set(0.5); m.addChild(t); return t; });
-  m.ring = new PIXI.Graphics(); m.ring.blendMode = 'add'; m.addChild(m.ring);
-  m.count = txt('0/' + STEPS, 22, 0xffd98a); m.count.anchor.set(0.5); m.addChild(m.count);
-  m.ship = new PIXI.Sprite(PIXI.Texture.from('ship_marker')); m.ship.anchor.set(0.5, 0.75); m.addChild(m.ship);
+// ---------------- the path: art is painted, the Cyclops pips and the 'next' ring are live ----------------
+function buildRoute() {
+  const R = layers.route; R.addChild(R.spr = new PIXI.Sprite(), R.ring = new PIXI.Graphics(), R.pips = new PIXI.Graphics());
 }
-function layoutMap(U) {
-  const m = layers.map, M = U.map; m.visible = !!M && S.mode === 'base'; if (!M) return;
-  const mob = S.fmt === 'mobile', nd = M.nodes;
-  m.labels.forEach((t, i) => { const [x, y] = nd[i]; t.style.fontSize = M.size; t.position.set(x + (!mob && i === 0 ? -130 : 0), y + (mob ? M.label : (i === 0 ? -8 : 62))); });
-  const [cx, cy] = nd[1]; m.ring.clear().circle(0, 0, mob ? 52 : 52).stroke({ color: 0xffd98a, width: 5 }); m.ring.position.set(cx, cy + (mob ? -6 : 0));
-  m.count.position.set(cx, cy + (mob ? M.label + 26 : 92)); m.count.style.fontSize = mob ? 22 : 24; m.count.text = `${S.steps}/${STEPS}`;
-  m.ship.visible = mob; if (mob) { const k = S.steps / STEPS, [ax, ay] = nd[0]; m.ship.position.set(ax + (cx - ax) * k, ay + (cy - ay) * k - 4); m.ship.scale.set(0.9); }
+function drawRoute() {
+  const R = layers.route, cfg = LAY[S.fmt === 'mobile' ? 'mobile' : 'desktop'].route; R.visible = S.mode === 'base';
+  const [rx, ry, rr] = cfg.ring; R.ring.clear().circle(0, 0, rr).stroke({ color: 0xffde96, width: 4 }); R.ring.position.set(rx, ry); R.ring.blendMode = 'add';
+  const [px, py, gap] = cfg.pips; R.pips.clear();
+  for (let i = 0; i < STEPS; i++) { const x = px + (i - 3.5) * gap; R.pips.circle(x, py, 5).fill(i < S.steps ? 0xf0b450 : 0x28190f).stroke({ color: 0xc8862f, width: 2 }); }
 }
-PIXI.Ticker.shared.add(() => { const m = layers.map; if (m && m.ring) { const w = Math.sin(performance.now() / 260); m.ring.alpha = 0.55 + 0.4 * w; m.ring.scale.set(1 + 0.05 * w); } });
-async function advance() {
-  S.steps = Math.min(STEPS, S.steps + 1); layoutMap(SU[sceneKey()]);
-  const m = layers.map; m.count.scale.set(1.6); tween(m.count.scale, { x: 1, y: 1 }, 0.35, BOUNCE);
-  return S.steps >= STEPS;
-}
+PIXI.Ticker.shared.add(() => { const r = layers.route && layers.route.ring; if (r) { const w = Math.sin(performance.now() / 260); r.alpha = 0.5 + 0.45 * w; r.scale.set(1 + 0.04 * w); } });
+async function advance() { S.steps = Math.min(STEPS, S.steps + (S.boost ? 1 : 1)); drawRoute(); const r = layers.route.ring; r.scale.set(1.3); return S.steps >= STEPS; }
+
+// ---------------- UI ----------------
 function txt(str, size, color = 0xf6d27a, weight = '700') {
   return new PIXI.Text({ text: str, style: { fontFamily: FONT, fontSize: size, fontWeight: weight, fill: color, align: 'center',
     stroke: { color: 0x1a0f08, width: Math.max(2, size * 0.08) }, dropShadow: { color: 0x000000, alpha: 0.6, blur: 3, distance: 2 } } });
 }
-
-// painted buttons get invisible hit areas and a gold hover ring
-function hit(name, fn) {
-  const h = new PIXI.Graphics(); h.eventMode = 'static'; h.cursor = 'pointer'; h.ring = new PIXI.Graphics(); h.ring.alpha = 0; h.ring.blendMode = 'add';
-  h.on('pointertap', () => { flash(h); fn(); }); h.on('pointerover', () => tween(h.ring, { alpha: 1 }, 0.15)); h.on('pointerout', () => tween(h.ring, { alpha: 0 }, 0.25));
-  ui.c.addChild(h.ring, h); ui.hits[name] = h; return h;
+function press(o, fn) {
+  o.eventMode = 'static'; o.cursor = 'pointer';
+  o.on('pointertap', () => { const k = o.k || 1; tween(o.scale, { x: k * 0.92, y: k * 0.92 }, 0.06).then(() => tween(o.scale, { x: k, y: k }, 0.22, BOUNCE)); fn(); });
 }
-function shapeHit(h, a) {
-  h.clear(); h.ring.clear();
-  if (a.length === 3) { h.circle(a[0], a[1], a[2]).fill({ color: 0xffffff, alpha: 0.001 }); h.ring.circle(a[0], a[1], a[2] + 2).stroke({ color: 0xffd98a, width: 4, alpha: 0.7 }).circle(a[0], a[1], a[2] - 2).fill({ color: 0xffc860, alpha: 0.12 }); }
-  else { h.rect(a[0] - a[2], a[1] - a[3], a[2] * 2, a[3] * 2).fill({ color: 0xffffff, alpha: 0.001 }); h.ring.roundRect(a[0] - a[2], a[1] - a[3], a[2] * 2, a[3] * 2, 10).stroke({ color: 0xffd98a, width: 4, alpha: 0.7 }).fill({ color: 0xffc860, alpha: 0.1 }); }
+function plateButton(tex, title) {
+  const c = new PIXI.Container(); c.bg = new PIXI.Sprite(PIXI.Texture.from(tex)); c.bg.anchor.set(0.5);
+  c.t = txt(title, 64, 0xffe2a2); c.t.anchor.set(0.5); c.glow = new PIXI.Graphics(); c.addChild(c.glow, c.bg, c.t); return c;
 }
-function flash(h) { const f = h.ring; f.alpha = 1; tween(f, { alpha: 0.35 }, 0.35); }
-
+function sizeButton(c, cx, cy, w, h) { // the painted plate stretched to the asked height, the title kept round
+  c.position.set(cx, cy); c.k = 1; c.scale.set(1); const tw = c.bg.texture.width, th = c.bg.texture.height;
+  c.bg.scale.set(w / tw, h / th); c.t.style.fontSize = Math.round(h * 0.42); c.t.y = 0;
+  c.glow.clear().roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 16).stroke({ color: 0xffd98a, width: 5 }); c.glow.alpha = 0;
+}
+function hpPlate(title, count, color) {
+  const c = new PIXI.Container(); c.visible = false; layers.ui.addChild(c);
+  c.bg = new PIXI.Sprite(PIXI.Texture.from('plaque')); c.bg.anchor.set(0.5); c.addChild(c.bg);
+  c.t = txt(title, 22); c.t.anchor.set(0.5); c.addChild(c.t); c.segs = new PIXI.Graphics(); c.addChild(c.segs);
+  c.set = n => { const w = 220, seg = w / count; c.segs.clear(); for (let i = 0; i < count; i++) c.segs.roundRect(-w / 2 + i * seg + 2, 8, seg - 5, 10, 3).fill(i < n ? color : 0x2a1a12).stroke({ color: 0xe0a24a, width: 1 }); };
+  c.fit = (x, y, w) => { c.position.set(x, y); const k = w / 450; c.scale.set(k); c.bg.scale.set(1, 64 / 72); c.t.y = -11; c.t.style.fontSize = 22 / k * 0.85; c.segs.scale.set(1 / k * 0.85 * (w / 280)); c.segs.y = 0; };
+  return c;
+}
 function buildUI() {
-  const u = ui.c = new PIXI.Container(); layers.ui.addChild(u); ui.hits = {};
-  ui.vals = {}; for (const k of ['balance', 'bet', 'win']) { const t = txt('', 40); t.anchor.set(0.5); u.addChild(t); ui.vals[k] = t; }
-  hit('minus', () => { if (!S.busy && S.mode === 'base') { S.betI = Math.max(0, S.betI - 1); refresh(); } });
-  hit('plus', () => { if (!S.busy && S.mode === 'base') { S.betI = Math.min(BETS.length - 1, S.betI + 1); refresh(); } });
-  hit('spin', () => spin());
-  hit('buy', () => { if (!S.busy && S.mode === 'base') { S.balance -= bet() * 80; refresh(); bonus(); } });
-  hit('menu', () => { document.getElementById('demo').hidden = false; });
-  ui.buyBtn = new PIXI.Sprite(PIXI.Texture.from('btn_buy')); ui.buyBtn.anchor.set(0.5); ui.buyBtn.eventMode = 'static'; ui.buyBtn.cursor = 'pointer';
-  ui.buyBtn.on('pointertap', () => { if (!S.busy && S.mode === 'base') { tween(ui.buyBtn.scale, { x: ui.buyBtn.k * 0.92, y: ui.buyBtn.k * 0.92 }, 0.08).then(() => tween(ui.buyBtn.scale, { x: ui.buyBtn.k, y: ui.buyBtn.k }, 0.25, BOUNCE)); S.balance -= bet() * 80; refresh(); bonus(); } });
-  u.addChild(ui.buyBtn);
-  u.addChild(ui.spinDim = new PIXI.Graphics()); ui.spinDim.alpha = 0;
+  const u = ui.c = new PIXI.Container(); layers.ui.addChild(u);
+  u.addChild(ui.top = new PIXI.Sprite(), ui.bar = new PIXI.Sprite(), ui.div = new PIXI.Graphics());
+  ui.L = {}; for (const k of ['balance', 'bet', 'win']) { const l = txt(k.toUpperCase(), 22, 0xd9a456), v = txt('', 38, 0xffe0a6); l.anchor.set(0.5); v.anchor.set(0.5); u.addChild(l, v); ui.L[k] = { l, v }; }
+  ui.minus = new PIXI.Sprite(PIXI.Texture.from('minus')); ui.plus = new PIXI.Sprite(PIXI.Texture.from('plus'));
+  for (const b of [ui.minus, ui.plus]) { b.anchor.set(0.5); u.addChild(b); }
+  press(ui.minus, () => { if (!S.busy && S.mode === 'base') { S.betI = Math.max(0, S.betI - 1); refresh(); } });
+  press(ui.plus, () => { if (!S.busy && S.mode === 'base') { S.betI = Math.min(BETS.length - 1, S.betI + 1); refresh(); } });
+  ui.spin = new PIXI.Sprite(PIXI.Texture.from('spin')); ui.spin.anchor.set(0.5); u.addChild(ui.spin); press(ui.spin, () => spin());
+  ui.turbo = new PIXI.Sprite(PIXI.Texture.from('b_turbo')); ui.auto = new PIXI.Sprite(PIXI.Texture.from('b_auto'));
+  for (const b of [ui.turbo, ui.auto]) { b.anchor.set(0.5); u.addChild(b); }
+  press(ui.turbo, () => { S.turbo = !S.turbo; refresh(); });
+  press(ui.auto, () => { S.auto = !S.auto; refresh(); if (S.auto && !S.busy && S.mode === 'base') spin(); });
+  ui.bonus = plateButton('btn_red', 'BONUS'); ui.boost = plateButton('btn_black', 'BOOST'); u.addChild(ui.bonus, ui.boost);
+  press(ui.bonus, () => { if (!S.busy && S.mode === 'base') { S.balance -= bet() * 80; refresh(); bonus(); } });
+  press(ui.boost, () => { if (!S.busy && S.mode === 'base') { S.boost = !S.boost; refresh(); } });
+  ui.fsRow = new PIXI.Container(); ui.fsRow.bg = new PIXI.Sprite(PIXI.Texture.from('plaque')); ui.fsRow.bg.anchor.set(0.5); ui.fsRow.t = txt('', 44); ui.fsRow.t.anchor.set(0.5);
+  ui.fsRow.addChild(ui.fsRow.bg, ui.fsRow.t); u.addChild(ui.fsRow);
   ui.info = txt('', 72); ui.info.anchor.set(0.5); ui.info.alpha = 0; layers.fx.addChild(ui.info);
-  // Cyclops health plate
-  const hp = ui.hp = new PIXI.Container(); hp.visible = false; layers.ui.addChild(hp);
-  hp.addChild(new PIXI.Graphics().roundRect(-170, -44, 340, 96, 16).fill({ color: 0x140d09, alpha: 0.92 }).stroke({ color: 0xc8732e, width: 3 })
-    .roundRect(-162, -36, 324, 80, 11).stroke({ color: 0xe0a24a, width: 1, alpha: 0.55 }));
-  const name = txt('POLYPHEMUS', 30); name.anchor.set(0.5); name.y = -12; hp.addChild(name);
-  hp.segs = []; for (let i = 0; i < 3; i++) { const g = new PIXI.Graphics(); g.x = -138 + i * 96; g.y = 18; hp.addChild(g); hp.segs.push(g); }
-  const D = document.getElementById('demo'), close = () => { D.hidden = true; };
-  const how = document.getElementById('how'), tsnd = document.getElementById('t-snd');
-  document.getElementById('t-menu').onclick = () => { D.hidden = !D.hidden; how.hidden = true; };
-  document.getElementById('t-info').onclick = () => { how.hidden = !how.hidden; D.hidden = true; };
-  document.getElementById('how-x').onclick = () => { how.hidden = true; };
-  tsnd.setAttribute('aria-pressed', SND.muted ? 'true' : 'false');
-  tsnd.onclick = () => { SND.setMute(!SND.muted); tsnd.setAttribute('aria-pressed', SND.muted ? 'true' : 'false'); const d = document.getElementById('d-snd'); if (d) d.textContent = 'Звук: ' + (SND.muted ? 'выкл' : 'вкл'); };
-  document.getElementById('d-big').onclick = () => { close(); if (!S.busy && S.mode === 'base') { S.force = 'big'; spin(); } };
-  document.getElementById('d-bonus').onclick = () => { close(); if (!S.busy && S.mode === 'base') { S.force = 'scatter'; spin(); } };
-  document.getElementById('d-auto').onclick = e => { S.auto = !S.auto; e.target.textContent = 'Автоигра: ' + (S.auto ? 'вкл' : 'выкл'); close(); if (S.auto && !S.busy) spin(); };
-  document.getElementById('d-close').onclick = close;
-  const ds = document.getElementById('d-snd'); ds.textContent = 'Звук: ' + (SND.muted ? 'выкл' : 'вкл');
-  ds.onclick = () => { SND.setMute(!SND.muted); ds.textContent = 'Звук: ' + (SND.muted ? 'выкл' : 'вкл'); };
+  ui.hp = hpPlate('POLYPHEMUS', 3, 0xd2461e); ui.hpHero = hpPlate('ODYSSEUS', 5, 0xd9a441);
+  // HTML tools and the demo menu
+  const D = $('demo'), close = () => { D.hidden = true; }, how = $('how'), tsnd = $('t-snd');
+  $('t-menu').onclick = () => { D.hidden = !D.hidden; how.hidden = true; };
+  $('t-info').onclick = () => { how.hidden = !how.hidden; D.hidden = true; };
+  $('how-x').onclick = () => { how.hidden = true; };
+  const sndLabel = () => { tsnd.setAttribute('aria-pressed', SND.muted ? 'true' : 'false'); $('d-snd').textContent = 'Звук: ' + (SND.muted ? 'выкл' : 'вкл'); };
+  tsnd.onclick = () => { SND.setMute(!SND.muted); sndLabel(); }; sndLabel();
+  $('d-big').onclick = () => { close(); if (!S.busy && S.mode === 'base') { S.force = 'big'; spin(); } };
+  $('d-bonus').onclick = () => { close(); if (!S.busy && S.mode === 'base') { S.force = 'scatter'; spin(); } };
+  $('d-auto').onclick = e => { S.auto = !S.auto; close(); refresh(); if (S.auto && !S.busy) spin(); };
+  $('d-snd').onclick = () => { SND.setMute(!SND.muted); sndLabel(); };
+  $('d-close').onclick = close;
   window.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
   refresh();
 }
-function drawHP(n) { ui.hp.segs.forEach((g, i) => g.clear().roundRect(0, 0, 84, 16, 5).fill({ color: i < n ? 0xd2461e : 0x2a1a12 }).stroke({ color: 0xe0a24a, width: 2, alpha: 0.8 })); }
-const bet = () => BETS[S.betI];
 function refresh() {
-  const V = ui.vals;
-  V.balance.text = money(S.balance); V.win.text = money(S.win);
-  V.bet.text = S.mode === 'bonus' ? `${S.fs}/${FREE}` : money(bet());
-  const H = ui.hits; if (H.buy) H.buy.alpha = S.busy ? 0.5 : 1; if (ui.buyBtn) ui.buyBtn.alpha = S.busy ? 0.55 : 1;
-  ui.spinDim.alpha = S.busy && S.mode === 'base' ? 1 : 0;
+  const L = ui.L; L.balance.v.text = money(S.balance); L.win.v.text = money(S.win);
+  const fight = S.mode === 'bonus', desk = S.fmt !== 'mobile';
+  L.bet.l.text = fight && desk ? 'FREE SPINS' : 'BET'; L.bet.v.text = fight && desk ? `${S.fs} / ${FREE}` : money(bet());
+  ui.minus.visible = ui.plus.visible = !fight;
+  ui.fsRow.t.text = `FREE SPINS  ${S.fs} / ${FREE}`;
+  ui.bonus.alpha = S.busy ? 0.55 : 1; ui.boost.glow.alpha = S.boost ? 1 : 0; ui.boost.t.style.fill = S.boost ? 0xffffff : 0xffe2a2;
+  ui.turbo.tint = S.turbo ? 0xffffff : 0x9a8a78; ui.auto.tint = S.auto ? 0xffffff : 0x9a8a78;
+  ui.spin.alpha = S.busy && S.mode === 'base' ? 0.7 : 1; $('d-auto').textContent = 'Автоплей: ' + (S.auto ? 'вкл' : 'выкл');
 }
 
 // ---------------- layout ----------------
+const G = () => V.grid;
 function cellRect(c, r) { const g = G(); return { x: g.x + c * g.cell + g.cell / 2, y: g.y + r * g.cell + g.cell / 2 }; }
+function putChar(ch, cx, top, h) { if (!ch.rig) return; const b = ch.bounds(), k = h / b.h; ch.c.scale.set(k); ch.c.position.set(cx - (b.x0 + b.x1) / 2 * k, top + h); }
+function placeBox(ch, [x, y, w, h]) { if (!ch.rig) return; const b = ch.bounds(), k = Math.min(h / b.h, w * 1.25 / (b.x1 - b.x0)); ch.c.scale.set(k); ch.c.position.set(x + w / 2 - (b.x0 + b.x1) / 2 * k, y + h); }
 function layout() {
-  const W = app.screen.width, H = app.screen.height;
-  S.fmt = W / H < 0.9 ? 'mobile' : 'desktop';
-  const F = L[S.fmt], [DW, DH] = F.size, U = SU[sceneKey()];
-  const k = Math.min(W / DW, H / DH); root.scale.set(k); root.position.set((W - DW * k) / 2, (H - DH * k) / 2);
-  const tex = PIXI.Texture.from(`scene_${sceneKey()}`);
-  const ex = U.ext || [0, 0];
-  layers.bgSprite.texture = tex; layers.bgSprite.position.set(-ex[0], -ex[1]); layers.bgSprite.scale.set(DW / tex.width);
-  if (layers.bgNext.texture && layers.bgNext.texture.width > 1) layers.bgNext.scale.set(DW / layers.bgNext.texture.width);
-  const bs = layers.backSprite, bt = bs.texture = PIXI.Texture.from(`back_${sceneKey()}`); const kk = Math.max(W / bt.width, H / bt.height) * 1.04; bs.scale.set(kk); bs.position.set((W - bt.width * kk) / 2, (H - bt.height * kk) / 2);
-  const g = G();
-  layers.mask.clear().rect(g.x, g.y, g.w, g.h).fill(0xffffff);
+  if (!root || !LAY) return;
+  const W = app.screen.width, H = app.screen.height; S.fmt = W / H < 0.9 ? 'mobile' : 'desktop';
+  if (S.fmt === 'desktop') { const k = Math.min(W / 1920, H / 1080); V = { k, W: 1920, H: 1080 }; }
+  else { const Hd = clamp(1080 * H / W, 1860, 2340), k = Math.min(W / 1080, H / Hd); V = { k, W: 1080, H: Hd }; }
+  V.ox = (W - V.W * V.k) / 2; V.oy = (H - V.H * V.k) / 2; V.top = -V.oy / V.k; V.bottom = V.H + V.oy / V.k; V.left = -V.ox / V.k; V.right = V.W + V.ox / V.k;
+  root.scale.set(V.k); root.position.set(V.ox, V.oy);
+  const key = `${P()}_${S.bg}`, bk = layers.back, bt = bk.texture = PIXI.Texture.from(`back_${key}`); const kk = Math.max(W / bt.width, H / bt.height) * 1.04; bk.scale.set(kk); bk.position.set((W - bt.width * kk) / 2, (H - bt.height * kk) / 2);
+  const tex = PIXI.Texture.from(key); layers.bg.texture = tex; layers.bgNext.texture = tex; layers.sea.texture = tex;
+  if (S.fmt === 'desktop') layoutDesktop(tex); else layoutPhone(tex);
+  layers.seaMask.clear(); for (const [x, y, w, h] of SEA[key] || []) layers.seaMask.rect(x, y, w, h); layers.seaMask.fill(0xffffff);
+  layers.seaMap.scale.set(3, 2.2);
+  const g = G(); layers.mask.clear().rect(g.x, g.y, g.w, g.h).fill(0xffffff);
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) placeSym(grid[c][r], c, r);
-  placeChar(hero, U.chars.hero);
-  // phone base: Odysseus stands behind the temple, seen from the waist up
-  if (U.heroClip) { layers.heroMask.clear().rect(-200, -400, DW + 400, U.heroClip + 400).fill(0xffffff); layers.hero.mask = layers.heroMask; }
-  else { layers.hero.mask = null; layers.heroMask.clear(); }
-  const bb = U.buyBtn; ui.buyBtn.visible = !!bb; if (bb) { ui.buyBtn.k = bb[2] / ui.buyBtn.texture.width; ui.buyBtn.scale.set(ui.buyBtn.k); ui.buyBtn.position.set(bb[0], bb[1]); }
-  layoutMap(U);
-  if (side && U.chars.side) placeChar(side, U.chars.side);
-  layoutUI(U);
-  layers.dim.clear().rect(-3000, -3000, DW + 6000, DH + 6000).fill({ color: 0x000000 });
+  ui.info.position.set(g.x + g.w / 2, g.y + g.h / 2); ui.info.style.fontSize = S.fmt === 'mobile' ? 84 : 72;
+  drawRoute(); refresh();
+}
+function layoutDesktop(tex) {
+  layers.bgWrap.position.set(0, -90); layers.bgWrap.scale.set(1920 / tex.width);
+  layers.templeSpr.visible = layers.logo.visible = false; layers.route.spr.visible = false; layers.route.position.set(0, 0); layers.route.scale.set(1);
+  V.grid = { x: 552, y: 172, w: 816, h: 680, cell: 136 };
+  const fight = S.mode === 'bonus', barTop = Math.min(V.bottom, 1140) - 150, cy = barTop + 70;
+  ui.top.visible = false; ui.bar.texture = PIXI.Texture.from('bar_c'); ui.bar.position.set(310, barTop); ui.bar.width = 1300; ui.bar.height = 150;
+  ui.spin.position.set(960, cy - 10); ui.spin.k = 176 / ui.spin.texture.width; ui.spin.scale.set(ui.spin.k);
+  const L = ui.L, lab = (o, x) => { o.l.position.set(x, cy - 22); o.v.position.set(x, cy + 16); o.l.style.fontSize = 22; o.v.style.fontSize = 38; };
+  lab(L.balance, 690); lab(L.bet, 1150); lab(L.win, 1330);
+  for (const [b, x] of [[ui.minus, 1070], [ui.plus, 1230]]) { b.position.set(x, cy + 8); b.k = 54 / b.texture.width; b.scale.set(b.k); }
+  ui.div.clear().moveTo(825, cy - 34).lineTo(825, cy + 40).moveTo(1265, cy - 34).lineTo(1265, cy + 40).stroke({ color: 0x96602a, width: 2 });
+  sizeButton(ui.boost, 455, cy, 220, 72); sizeButton(ui.bonus, 1505, cy, 220, 72);
+  ui.boost.visible = ui.bonus.visible = !fight; ui.fsRow.visible = false;
+  for (const [b, x] of [[ui.turbo, 860], [ui.auto, 1060]]) { b.position.set(x, barTop - 34); b.k = 62 / b.texture.width; b.scale.set(b.k); }
+  if (!fight) placeBox(hero, [20, 90, 440, 810]);
+  else { putChar(hero, 245, 210, 680); if (side) putChar(side, 1680, 200, 700); ui.hp.fit(1680, 120, 280); ui.hpHero.fit(250, 120, 280); }
+  layers.hero.mask = null;
+}
+function layoutPhone(tex) {
+  const vw = V.right - V.left, vh = V.bottom - V.top, s = Math.max(vw / tex.width, vh / tex.height);
+  layers.bgWrap.scale.set(s); layers.bgWrap.position.set(V.left + (vw - tex.width * s) / 2, V.top);
+  const fight = S.mode === 'bonus', panelTop = V.bottom - 210, rowY = panelTop - 150, templeY = rowY - 100 - 904;
+  V.grid = { x: 78, y: templeY + 92, w: 924, h: 770, cell: 154 };
+  layers.templeSpr.visible = true; layers.templeSpr.texture = PIXI.Texture.from('m_temple'); layers.templeSpr.position.set(0, templeY);
+  layers.logo.visible = true; layers.logo.texture = PIXI.Texture.from('logo'); layers.logo.position.set(540, templeY + 34); layers.logo.scale.set(600 / 900);
+  ui.top.visible = true; ui.top.texture = PIXI.Texture.from('top_m'); ui.top.position.set(V.left, V.top); ui.top.width = vw; ui.top.height = 56;
+  const rt = V.top + 120; layers.route.position.set(0, rt); layers.route.scale.set(1); layers.route.spr.visible = true; layers.route.spr.texture = PIXI.Texture.from('m_route');
+  ui.bar.texture = PIXI.Texture.from('bar_m'); ui.bar.position.set(V.left, panelTop); ui.bar.width = vw; ui.bar.height = 210;
+  const cy = panelTop + 82;
+  ui.spin.position.set(540, cy - 12); ui.spin.k = 214 / ui.spin.texture.width; ui.spin.scale.set(ui.spin.k);
+  const L = ui.L, lab = (o, x) => { o.l.position.set(x, cy - 26); o.v.position.set(x, cy + 18); o.l.style.fontSize = 26; o.v.style.fontSize = 38; };
+  lab(L.balance, 140); lab(L.win, 338); lab(L.bet, 830);
+  for (const [b, x] of [[ui.minus, 728], [ui.plus, 932]]) { b.position.set(x, cy + 12); b.k = 66 / b.texture.width; b.scale.set(b.k); }
+  ui.div.clear();
+  sizeButton(ui.bonus, 200, rowY, 330, 112); sizeButton(ui.boost, 880, rowY, 330, 112);
+  for (const [b, x] of [[ui.turbo, 460], [ui.auto, 620]]) { b.position.set(x, rowY); b.k = 104 / b.texture.width; b.scale.set(b.k); }
+  ui.bonus.visible = ui.boost.visible = !fight;
+  ui.fsRow.visible = fight; ui.fsRow.position.set(540, rowY); ui.fsRow.bg.scale.set(560 / 450, 96 / 72); ui.fsRow.t.style.fontSize = 44;
+  if (fight) { ui.turbo.position.set(110, rowY); ui.auto.position.set(970, rowY); }
+  const zTop = V.top + 120 + 200, zBot = templeY + 40;
+  if (!fight) putChar(hero, 330, zTop - 40, (zBot - zTop + 40) / 0.6);
+  else { const zh = zBot - V.top - 60; putChar(hero, 260, V.top + 60 + zh * 0.32, zh * 0.95); if (side) putChar(side, 815, V.top + 60 + zh * 0.26, zh * 1.0);
+    ui.hpHero.fit(275, V.top + 60 + zh * 0.2, 400); ui.hp.fit(805, V.top + 60 + zh * 0.2, 400); }
+  layers.route.visible = !fight;
 }
 function symScale() { return G().cell * 0.96 / 168; }
 function placeSym(s, c, r) { const p = cellRect(c, r); s.position.set(p.x, p.y); s.scale.set(symScale()); }
-function placeChar(ch, R) {
-  if (!ch.rig) return; const [x, y, w, h] = R, b = ch.bounds();
-  const k = Math.min(h / b.h, w * 1.25 / (b.x1 - b.x0));
-  ch.c.scale.set(k); ch.c.position.set(x + w / 2 - (b.x0 + b.x1) / 2 * k, y + h);
-}
-function layoutUI(U) {
-  for (const [k, t] of Object.entries(ui.vals)) { const v = U.values[k]; t.visible = !!v; if (v) { t.position.set(v.cx, v.cy); t.style.fontSize = v.size; } }
-  for (const [k, h] of Object.entries(ui.hits)) { const a = U.hits[k]; h.visible = h.ring.visible = !!a; if (a) shapeHit(h, a); }
-  const sp = U.spin; ui.spinDim.clear().circle(sp[0], sp[1], sp[2] - 4).fill({ color: 0x000000, alpha: 0.35 });
-  ui.info.position.set(U.info[0], U.info[1]); ui.info.style.fontSize = S.fmt === 'mobile' ? 84 : 72;
-  if (U.hp) { ui.hp.position.set(U.hp[0], U.hp[1]); ui.hp.scale.set(S.fmt === 'mobile' ? 0.82 : 1); }
-}
 
 // ---------------- spin and cascades ----------------
 function newGrid() {
@@ -482,7 +566,6 @@ function newGrid() {
   S.force = null; return g;
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-
 async function dropOut() {
   const g = G(); const ps = [];
   for (let c = 0; c < COLS; c++) for (let r = ROWS - 1; r >= 0; r--) { const s = grid[c][r];
@@ -534,10 +617,10 @@ async function cascadeLoop() {
 }
 let infoT = 0;
 function showInfo(s) { const t = ui.info; t.text = s; t.alpha = 1; t.scale.set(1.3); tween(t.scale, { x: 1, y: 1 }, 0.3); clearTimeout(infoT); infoT = setTimeout(() => tween(t, { alpha: 0 }, 0.6), 1300); }
-
 async function spin(free = false) {
   if (S.busy || (S.mode === 'bonus' && !free)) return;
   S.busy = true; S.win = 0; SND.play('spin', .55);
+  ui.spin.rotation = 0; tween(ui.spin, { rotation: Math.PI * 2 }, 0.7).then(() => { ui.spin.rotation = 0; });
   if (!free) S.balance -= bet();
   refresh();
   await dropOut();
@@ -545,36 +628,39 @@ async function spin(free = false) {
   await wait(0.35);
   const res = await cascadeLoop();
   S.balance += res.total; refresh();
-  if (S.mode === 'base' && res.total >= bet() * 15) await bigWin(res.total);
+  if (S.mode === 'base' && res.total >= BETS[S.betI] * 15) await bigWin(res.total);
   if (S.mode === 'base' && res.scatters >= 3) { await scatterCelebrate(); S.busy = false; await bonus(); return res; }
-  if (S.mode === 'base' && res.total > 0 && await advance()) { await wait(0.4); S.busy = false; await bonus(); return res; }
+  if (S.mode === 'base' && res.total > 0 && await advance()) { await sleep(0.5); S.busy = false; await bonus(); return res; }
   S.busy = false; refresh();
   if (S.auto && S.mode === 'base') setTimeout(() => spin(), 700);
   return res;
 }
 
-// ---------------- win presentation ----------------
-async function showPlate(tex, sub, hold = 2.4) {
-  const F = L[S.fmt], wp = F.win_plate, p = layers.plate; p.removeChildren();
-  const s = new PIXI.Sprite(PIXI.Texture.from(tex)); s.anchor.set(0.5); const k = Math.min(wp.w / s.texture.width, wp.h / s.texture.height); s.scale.set(k * 0.3); p.addChild(s);
-  p.position.set(wp.x + wp.w / 2, wp.y + wp.h / 2);
-  const t = sub ? txt(sub, S.fmt === 'mobile' ? 96 : 88, 0xffd77a) : null; if (t) { t.anchor.set(0.5); t.y = wp.h / 2 + 70; t.alpha = 0; p.addChild(t); }
-  layers.dim.alpha = 0; tween(layers.dim, { alpha: 0.55 }, 0.3);
-  await tween(s.scale, { x: k, y: k }, 0.5, BOUNCE); if (t) await tween(t, { alpha: 1 }, 0.25);
-  await wait(hold);
-  tween(layers.dim, { alpha: 0 }, 0.35); await tween(p, { alpha: 0 }, 0.35); p.alpha = 1; p.removeChildren();
+// ---------------- win presentation: the painted film with the tier plate, tap to continue ----------------
+function tapOrWait(el, minDelay, hold) {
+  return new Promise(res => { let ok = false, done = false; const fin = () => { if (!done) { done = true; el.removeEventListener('click', on); res(); } };
+    const on = () => { if (ok) fin(); }; setTimeout(() => { ok = true; el.classList.add('can'); }, minDelay * 1000); el.addEventListener('click', on); setTimeout(fin, hold * 1000); });
+}
+async function celebrate(plate, amount) {
+  const box = $('cele'), film = $('cele-film'), img = $('cele-plate'), out = $('cele-amt');
+  img.src = `a/${plate}.webp`; out.value = money(0); box.classList.remove('can'); box.dataset.film = 'true'; box.hidden = false;
+  if (!film.src) film.src = 'a/bigwin_loop.mp4'; try { film.currentTime = 0; } catch (e) {} film.play().catch(() => {});
+  const counter = { v: 0 }; SND.play('bigwin', 1); setTimeout(() => SND.loop('coins', true, .45), 400);
+  let skip = false; const sk = () => { skip = true; }; box.addEventListener('click', sk, { once: true });
+  const t0 = performance.now();
+  while (!skip && counter.v < amount) { const k = Math.min(1, (performance.now() - t0) / 2200); counter.v = amount * (1 - (1 - k) * (1 - k)); out.value = money(counter.v); if (k >= 1) break; await sleep(0.03); }
+  out.value = money(amount); SND.loop('coins', false); SND.play('tier', .8);
+  await tapOrWait(box, 0.3, 3.2); box.hidden = true; film.pause();
 }
 async function bigWin(total) {
-  const x = total / bet(), tex = x >= 60 ? 'plate_epic_win' : x >= 30 ? 'plate_mega_win' : 'plate_big_win';
-  const v = hero.play('victory', { 0.6: () => sparks(hero, 40) });
-  const counter = { v: 0 }; SND.play('bigwin', 1); setTimeout(() => SND.loop('coins', true, .45), 800); setTimeout(() => { SND.loop('coins', false); SND.play('tier', .8); }, 2900);
-  await Promise.all([showPlate(tex, money(0), 3.2), (async () => { await wait(0.8); await tween(counter, { v: total }, 2.0); })(),
-    (async () => { while (counter.v < total) { const t = layers.plate.children[1]; if (t) t.text = money(counter.v); await wait(0.03); } const t = layers.plate.children[1]; if (t) t.text = money(total); })(), v]);
+  const x = total / BETS[S.betI], tex = x >= 60 ? 'plate_epic_win' : x >= 30 ? 'plate_mega_win' : 'plate_big_win';
+  hero.play('victory', { 0.6: () => sparks(hero, 40) });
+  await celebrate(tex, total);
 }
 async function scatterCelebrate() {
   SND.play('scatter', 1);
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { const s = grid[c][r]; playSym(s, s.sym === 'x_scatter' ? 'special' : 'inactive'); }
-  await wait(1.8);
+  await sleep(1.6);
 }
 const parts = [];
 function sparks(ch, n, at = null) {
@@ -587,41 +673,43 @@ function sparks(ch, n, at = null) {
 PIXI.Ticker.shared.add(t => { const dt = t.deltaMS / 1000; for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; p.vy += 900 * dt;
   p.d.x += p.vx * dt; p.d.y += p.vy * dt; p.d.alpha = Math.max(0, 1 - p.t / p.life); if (p.t >= p.life) { p.d.destroy(); parts.splice(i, 1); } } });
 
-// ---------------- bonus: Odysseus vs Cyclops in the cave ----------------
+// ---------------- bonus: the galley reaches the cave, then Odysseus vs Cyclops ----------------
+async function transition() {
+  const el = $('trans'); el.classList.remove('out');
+  el.querySelectorAll('[data-src]').forEach(e => { if (!e.src) e.src = e.dataset.src; }); el.querySelectorAll('[data-srcset]').forEach(e => { if (!e.srcset) e.srcset = e.dataset.srcset; });
+  el.hidden = false; SND.play('bonus_hit', 1); setTimeout(() => SND.play('sail', .7), 500);
+  await sleep(2.6);
+  return () => { el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 450); };
+}
 async function swapScene(bg, chars) {
-  const ns = ['scene', 'back'].flatMap(p => ['desktop', 'mobile'].map(f => `${p}_${bg}_${f}`)); for (const n of ns) addAsset(n, `a/${n}.jpg`);
-  await PIXI.Assets.load(ns);
-  const nb = layers.bgNext; nb.texture = PIXI.Texture.from(`scene_${bg}_${S.fmt}`); nb.scale.set(L[S.fmt].size[0] / nb.texture.width); nb.alpha = 0;
-  nb.position.set(0, -((SU[`${bg}_${S.fmt}`].ext || [0, 0])[1]));
-  await Promise.all([tween(nb, { alpha: 1 }, 0.8), tween(ui.c, { alpha: 0 }, 0.4), tween(layers.map, { alpha: 0 }, 0.4), ...chars.map(c => tween(c.c, { alpha: 0 }, 0.5))]);
-  layers.map.alpha = 1;
-  S.bg = bg; layout(); nb.alpha = 0;
+  const p = P(); await PIXI.Assets.load([`${p}_${bg}`, `back_${p}_${bg}`]);
+  S.bg = bg; layout();
+  for (const c of chars) c.c.alpha = 0;
 }
 async function bonus() {
-  if (S.busy) return; S.busy = true; S.mode = 'bonus'; S.fs = 0; refresh();
-  SND.music(null, .6); SND.ambience(false); SND.play('bonus_hit', 1);
-  const bow = new Character('odysseus_bow', ['shoot', 'hit']), cyc = new Character('cyclops', ['roar', 'club_attack', 'eye_hit', 'defeat']);
-  const loading = Promise.all([bow.load(true), cyc.load(true)]);
-  await Promise.all([showPlate('plate_free_spins', `${FREE} FREE SPINS`, 1.6), loading]);
-  SND.play('sail', .7); await swapScene('bonus', [hero]); SND.music('m_bonus', .8);
-  const baseHero = hero; layers.hero.removeChild(hero.c); hero = bow; hero.c.alpha = 0; layers.hero.addChild(hero.c);
-  side = cyc; side.c.alpha = 0; layers.side.addChildAt(side.c, 0); layout();
-  let hp = 3, total = 0; drawHP(hp); ui.hp.visible = true; ui.hp.alpha = 0;
-  await Promise.all([tween(hero.c, { alpha: 1 }, 0.5), tween(side.c, { alpha: 1 }, 0.5), tween(ui.c, { alpha: 1 }, 0.4), tween(ui.hp, { alpha: 1 }, 0.4)]);
-  SND.play('roar', .9); side.play('roar', {}, false, 1.25); await wait(0.9);
+  if (S.busy) return; S.busy = true; S.mode = 'bonus'; S.fs = 0; S.auto = false; refresh();
+  SND.music(null, .6); SND.ambience(false);
+  const C = bonusCast();
+  const [close] = await Promise.all([transition(), C.ready]);
+  const baseHero = hero; layers.hero.removeChild(hero.c); hero = C.bow; await hero.idle(); hero.c.alpha = 1; layers.hero.addChild(hero.c);
+  side = C.cyc; await side.idle(); side.c.alpha = 1; layers.side.addChild(side.c);
+  await swapScene('bonus', []); hero.c.alpha = side.c.alpha = 1; layout();
+  let hp = 3, ody = 5, total = 0; ui.hp.set(hp); ui.hpHero.set(ody); ui.hp.visible = ui.hpHero.visible = true;
+  close(); SND.music('m_bonus', .8);
+  await sleep(0.4); SND.play('roar', .9); side.play('roar', {}, false, 1.25); await sleep(0.9);
   while (S.fs < FREE && hp > 0) {
     S.fs++; refresh();
     S.force = Math.random() < 0.55 ? 'bonuswin' : 'nowin';
     S.busy = false; const res = await spin(true); S.busy = true; total += res.total;
-    if (res.total > 0) { await shoot(); hp--; drawHP(hp); if (hp > 0) await wait(0.35); }
-    else await club();
+    if (res.total > 0) { await shoot(); hp--; ui.hp.set(hp); if (hp > 0) await sleep(0.35); }
+    else { await club(); ody = Math.max(1, ody - 1); ui.hpHero.set(ody); }
   }
-  if (hp === 0) { SND.play('blind', 1); await side.play('defeat', {}, true); await wait(0.4); }
+  if (hp === 0) { SND.play('blind', 1); await side.play('defeat', {}, true); await sleep(0.4); }
   else { SND.play('roar', .9); await side.play('roar', {}, false, 1.25); }
-  await showPlate('plate_mega_win', money(total), 2.4);
+  if (total > 0) await celebrate(total / BETS[S.betI] >= 60 ? 'plate_epic_win' : 'plate_mega_win', total); else await sleep(0.6);
   // back to the base game
-  await Promise.all([tween(hero.c, { alpha: 0 }, 0.5), tween(side.c, { alpha: 0 }, 0.5), tween(ui.hp, { alpha: 0 }, 0.4)]);
-  layers.hero.removeChild(hero.c); layers.side.removeChild(side.c); side = null; ui.hp.visible = false;
+  await Promise.all([tween(hero.c, { alpha: 0 }, 0.4), tween(side.c, { alpha: 0 }, 0.4), tween(ui.c, { alpha: 0 }, 0.3)]);
+  layers.hero.removeChild(hero.c); layers.side.removeChild(side.c); side = null; ui.hp.visible = ui.hpHero.visible = false;
   hero = baseHero; hero.c.alpha = 0; hero.idle(); layers.hero.addChild(hero.c);
   S.mode = 'base'; S.steps = 0; SND.music('m_base', 1.2); SND.ambience(true); await swapScene('base', []);
   await Promise.all([tween(hero.c, { alpha: 1 }, 0.5), tween(ui.c, { alpha: 1 }, 0.4)]);
@@ -631,11 +719,9 @@ async function bonus() {
 const SHOT = { rate: 1.6, from: 1.0, release: (95 / 30 - 1.0) / 1.6 };
 function shoot() {
   return new Promise(done => {
-    SND.play('bow_draw', .8);
-    hero.play('shoot', { [SHOT.release]: async () => {
-      side.play('eye_hit', {}, false, 1.3);            // its own strike lands ~0.5 s in, with the arrow
-      await arrow(hero, side); SND.play('cyclops_hurt', .9); shake(8); done();
-    } }, false, SHOT.rate, SHOT.from);
+    SND.play('bow_draw', .8); let fired = false; const fire = async () => { if (fired) return; fired = true;
+      side.play('eye_hit', {}, false, 1.3); await arrow(hero, side); SND.play('cyclops_hurt', .9); shake(8); done(); };
+    hero.play('shoot', { [SHOT.release]: fire }, false, SHOT.rate, SHOT.from); setTimeout(fire, 3500);
   });
 }
 // the club comes down 1.5 s into the clip (1.15 s at 1.3x); Odysseus flinches with the blow
@@ -654,9 +740,8 @@ async function arrow(from, to) {
   SND.play('arrow', .9);
   await tween(a, { x: x1, y: y1 }, 0.3, t => t * t); a.destroy(); sparks(to, 30, { x: x1, y: y1 }); SND.play('arrow_hit', 1);
 }
-async function shake(p = 18) { for (let i = 0; i < 6; i++) { layers.board.x = (Math.random() - 0.5) * p; layers.board.y = (Math.random() - 0.5) * p; await wait(0.04); } layers.board.position.set(0, 0); }
-
-async function idleLoop() { while (true) { await wait(9 + Math.random() * 6); if (!S.busy && S.mode === 'base') hero.look(); } }
+async function shake(p = 18) { for (let i = 0; i < 6; i++) { layers.board.x = (Math.random() - 0.5) * p; layers.board.y = (Math.random() - 0.5) * p; await sleep(0.04); } layers.board.position.set(0, 0); }
+async function idleLoop() { while (true) { await sleep(9 + Math.random() * 6); if (!S.busy && S.mode === 'base') hero.look(); } }
 </script>
 
 </body>
