@@ -1641,9 +1641,13 @@ img.coin { content: url(img/fx_coin.webp); }
   #stage.port #spin { left: 351px !important; top: calc(78.3% - 99px) !important; width: 198px !important; height: 198px !important; }
   #stage.port #auto, #stage.port.bonus #auto { left: 222px !important; top: calc(80.7% - 57px) !important; width: 114px !important; height: 114px !important; }
   #stage.port #turbo, #stage.port.bonus #turbo { left: 563px !important; top: calc(80.7% - 57px) !important; width: 114px !important; height: 114px !important; }
-  #stage.port #sjHist { left: 38px !important; top: calc(77.4% - 30px) !important; width: 60px !important; height: 60px !important; }
-  #stage.port #infoBtn { left: 38px !important; top: calc(83.4% - 30px) !important; width: 60px !important; height: 60px !important; }
-  #stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(93.2% - 42.5px) !important; width: 276px !important; height: 85px !important; }
+  #stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(95% - 42.5px) !important; width: 276px !important; height: 85px !important; }
+  /* the fight (Victor 2026-12-17: «персонажи… вниз слишком»): no BUY/BOOST in the fight, so the board goes lower and the fighters get the zone above it */
+  #stage.port.bonus #frame { top: calc(50% - 250px) !important; }
+  #stage.port #hhp, #stage.port #hpwrap { top: calc(50% - 300px) !important; }
+  #stage.port #fsBadge { top: calc(50% + 540px) !important; }
+  #stage.port.bonus #spin { top: calc(84% - 99px) !important; }   /* the free-spins disc goes down with the board, never under it */
+  #stage.port #multBadge { top: calc(50% - 330px) !important; }
   #stage.port #sBal { left: 15px !important; } #stage.port #sWin { left: 312px !important; } #stage.port #sBet { left: 608px !important; }
   #stage.port .stat small { font-size: 21px !important; }
   #stage.port .stat b { font-size: 33px !important; }
@@ -1651,6 +1655,12 @@ img.coin { content: url(img/fx_coin.webp); }
 /* phone: no brazier peeking in at the left edge (Victor 2026-12-17: «слева торчит… огонь, костер… убрать с мобильной»): the v16 square
    plate is the same picture with the amphora instead, and the amphora stays outside the phone's crop */
 #stage.port:not(.bonus) #bgSea { background-image: url(img/bg_sq_base_v16.webp) !important; }
+/* money plaques at Gio Pika's size on every phone (Victor 2026-12-17: «Balance, Total Win, BET… такими же, как у Геопики») */
+#stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(95.5% - 42.5px) !important; width: 276px !important; height: 85px !important; }
+#stage.port #sBal { left: 15px !important; } #stage.port #sWin { left: 312px !important; } #stage.port #sBet { left: 608px !important; }
+#stage.port .stat small { font-size: 21px !important; }
+#stage.port .stat b { font-size: 33px !important; }
+@media (min-aspect-ratio: 1/2) { #stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(95% - 42.5px) !important; } }
 </style><script id="gae-variant-js">// Spinjoy standard layout for Odyssey B (concept): the parts of the Spinjoy shell B does not have (status line with game name and clock,
 // bet history button) and the label TOTAL WIN. The route indicator (ship with the current destination on its sail, four stops)
 // sits above the board (desktop) or under the logo (portrait, no permanent hero). Visual proposal only, no game logic.
@@ -2417,13 +2427,13 @@ img.coin { content: url(img/fx_coin.webp); }
 
     #ovIntro .sjpan .ovs{font-size:44px!important;margin:0!important;line-height:1.05;background:linear-gradient(180deg,#fffbe6 0%,#ffe48a 40%,#f0b636 70%,#c98a1c 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#ffd66b!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #4a0d06) drop-shadow(0 0 12px rgba(255,200,90,.55))}   /* gold, never dark (Victor) */
     #ovIntro .sjpan .ovp{font-size:19px!important;max-width:100%!important;margin:14px 0 0!important;line-height:1.35;color:#f6e7c8!important}
-    #ovIntro #goFs{position:absolute;left:50%;top:71%;margin:0!important;transform:translateX(-50%) scale(1.25);transform-origin:50% 0}
+    #ovIntro #goFs{position:absolute;left:50%;top:66.5%;margin:0!important;transform:translateX(-50%) scale(1.25);transform-origin:50% 0}
     #stage.port #ovIntro .ovbox{width:96%}
     #stage.port #ovIntro .ovbox{width:86%}   /* the portrait stage is scaled ~0.5: everything inside is set about twice as large */
     #stage.port #ovIntro .sjpan{left:12%;right:12%;top:36%;height:32%}
     #stage.port #ovIntro .sjpan .ovs{font-size:58px!important}
     #stage.port #ovIntro .sjpan .ovp{font-size:30px!important;margin-top:16px!important}
-    #stage.port #ovIntro #goFs{top:71%;transform:translateX(-50%) scale(1.8);transform-origin:50% 0}
+    #stage.port #ovIntro #goFs{top:66%;transform:translateX(-50%) scale(1.8);transform-origin:50% 0}
     #ldBg{object-fit:cover}
     #ldBg:not([src*="img/tr/cover_"]),#ldBlur:not([src*="img/tr/cover_"]){visibility:hidden!important}`;   /* no flash of the old cover before the new one is set (Victor 2026-12-17: «старая обложка появляется, потом новая») */
   let root, sail, back, isl; const AP_OLD = /[?&]ap=old/.test(location.search);
@@ -2599,7 +2609,14 @@ img.coin { content: url(img/fx_coin.webp); }
   // start a video: it is no longer parked, and only frames presented from now on count
   const run = v => { v._ready0 = false; v._nf = false; v._mt = -1; return v.play(); };
   const load = c => { if (!c.ok) return; c.vs.forEach(v => { if (!v.getAttribute('src')) { v.src = `${c.url}.${VCX}.mp4`; v.load(); v.addEventListener('loadeddata', () => park(v), { once: true }); } }); };
-  const grid = () => GRID[PORT ? 'port' : 'land'];
+  // phone: the fighters stand in the zone between the top bar and the board, so their ground and height follow the board's top edge
+  // (measured on the tall phone: board top 646, ground 842, figure 650; Victor 2026-12-17 on a shorter phone: «персонажи… вниз слишком»)
+  let gridAt = 0, gridC = null;
+  const grid = () => { if (!PORT) return GRID.land; const now = performance.now(); if (gridC && now - gridAt < 250) return gridC;
+    const fr = document.getElementById('frame'), st = document.getElementById('stage'); let top = 646;
+    if (fr && st) { const r = fr.getBoundingClientRect(), s = st.getBoundingClientRect(); if (s.width) top = (r.top - s.top) * SW() / s.width; }
+    const k = Math.max(.6, Math.min(1.2, (top - 40) / 606)), G = GRID.port;
+    gridC = { hero: { x: G.hero.x, y: top + 196 * k, h: G.hero.h * k }, boss: { x: G.boss.x, y: top + 196 * k, h: G.boss.h * k } }; gridAt = now; return gridC; };
   // put an element so that a picture of size (w,h) with ground point (ax,ay) and figure height fig stands on the grid
   const put = (el, g, w, h, ax, ay, fig) => { const k = g.h / fig, s = el.style;
     s.setProperty('left', (g.x - ax * k) + 'px', 'important'); s.setProperty('top', (g.y - ay * k) + 'px', 'important');
@@ -2635,7 +2652,11 @@ img.coin { content: url(img/fx_coin.webp); }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); L.buf = c; return true; };
   const place = (f, L) => { const c = L.buf; if (!c) return; const ax = c.flip ? c.size[0] - c.anchor[0] : c.anchor[0];
     put(L.cv, grid()[f.key], c.size[0], c.size[1], ax, c.anchor[1], c.fig); };
-  const placeStill = f => { const m = stillMeta[f.key]; if (!m) return; put(f.sp, grid()[f.key], m.size[0], m.size[1], m.anchor[0], m.anchor[1], m.fig); };
+  // the sprite is never seen in the fight (the clips are), but the game aims at it: the eye of the boss, the chest and the bow of Odysseus
+  // are shares of the sprite's box (eyePt .45/.1, chestPt .52/.3, bowPt .82/.24, made for tight-cropped figures). So the sprite's box is the
+  // figure's own box on the grid, not the still's canvas with its empty margins (Victor 2026-12-17: effects "не в тех местах появляются")
+  const placeStill = f => { const m = stillMeta[f.key]; if (!m) return; const b = m.bbox || [0, 0, m.size[0], m.size[1]];
+    put(f.sp, grid()[f.key], b[2] - b[0], b[3] - b[1], m.anchor[0] - b[0], m.anchor[1] - b[1], m.fig); };
   // a fresh frame from the start of the clip is on screen (not a frame left from before the seek)
   const freshStart = v => v._rv ? (v._nf && v._mt >= 0 && v._mt < 0.25) : (!v.paused && v.currentTime > 0.01 && v.currentTime < 0.25);
   // show source s on the free layer: it is drawn there as soon as its first fresh frame is out, then fades in on top
@@ -2738,6 +2759,7 @@ img.coin { content: url(img/fx_coin.webp); }
   new MutationObserver(() => { if (route && !/v7s_odysseus/.test(F.hero.sp.getAttribute('src') || '')) heroStill(); }).observe(F.hero.sp, { attributes: true, attributeFilter: ['src'] });
   const breath = (on) => [F.hero.sp, F.boss.sp].forEach(sp => gsap.getTweensOf(sp).forEach(t => { if (t.vars && 'scaleY' in t.vars) { t.paused(!on); if (!on) gsap.set(sp, { scaleX: 1, scaleY: 1 }); } }));
   const start = () => { if (inFight) return; inFight = true; route = true; breath(false); heroStill(); F.boss.sp.src = `img/v7s_${BH}.webp`;
+    F.hero.sp.style.visibility = F.boss.sp.style.visibility = 'hidden';
     for (const f of [F.hero, F.boss]) { f.held = false; f.cur = null; f.on = true; f.L.forEach(L => { L.src = null; L.buf = null; L.a = 0; L.fade = null; });
       load(f.loop); Object.values(f.acts).forEach(load);
       const go = () => { if (!inFight) return; if (f.loop.ok && f.loop.vs[0].readyState >= 2) startLoop(f, 0); else setTimeout(go, 80); }; go(); } };  // still = loop frame 0: no fade
