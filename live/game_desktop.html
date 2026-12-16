@@ -1629,25 +1629,28 @@ img.coin { content: url(img/fx_coin.webp); }
 #stage.port .cell img[src*="hiF_"], #stage.port .cell img[src*="hiE_"] { transform: scale(1.11) !important; }
 
 /* ---------- portrait, phone in a browser (aspect 1:2 and lower), by the Gio Pika screen (Victor 2026-12-17: «по размерам, масштабу…
-   и расположению элементов… это ориентир»). Measured on his two phone screenshots, same device and browser, stage 900 x ~1620:
-   board frame as wide as Gio's (54..843), BONUS/BOOST under the frame edges, spin between them, auto/turbo beside it, help and history
-   left, sound and settings right, the three money plaques large across the full width. Centres as a share of the stage height. */
+   и расположению элементов… это ориентир»; then «центральную… чуть-чуть вернуть… огонь… убрать… спин… такой же, как у Геопики…
+   автоплей и… молнии… громкость и шестеренку… как у нас было… Balance, Total Win, BET… такими же, как у Геопики»).
+   Measured on his phone screenshots (same device and browser, stage 900 x ~1620) by the visible art, not the boxes: our buttons and
+   plaques carry transparent margins, so their boxes are larger than Gio's to show the same visible size. */
 @media (min-aspect-ratio: 1/2) {
-  #stage.port #frame { top: calc(50% - 354px) !important; transform: scale(1.147) !important; }
+  #stage.port #logo { top: calc(50% - 781px) !important; width: 270px !important; }
+  #stage.port #frame { top: calc(50% - 378px) !important; transform: scale(1.19) !important; }
   #stage.port #buy, #stage.port #boost { top: calc(72.3% - 44px) !important; width: 264px !important; height: 88px !important; }
   #stage.port #buy { left: 58px !important; } #stage.port #boost { left: 578px !important; }
-  #stage.port #spin { left: 352px !important; top: calc(78.3% - 98px) !important; width: 196px !important; height: 196px !important; }
-  #stage.port #auto, #stage.port.bonus #auto { left: 228px !important; top: calc(80.7% - 50px) !important; width: 100px !important; height: 100px !important; }
-  #stage.port #turbo, #stage.port.bonus #turbo { left: 572px !important; top: calc(80.7% - 50px) !important; width: 100px !important; height: 100px !important; }
+  #stage.port #spin { left: 351px !important; top: calc(78.3% - 99px) !important; width: 198px !important; height: 198px !important; }
+  #stage.port #auto, #stage.port.bonus #auto { left: 222px !important; top: calc(80.7% - 57px) !important; width: 114px !important; height: 114px !important; }
+  #stage.port #turbo, #stage.port.bonus #turbo { left: 563px !important; top: calc(80.7% - 57px) !important; width: 114px !important; height: 114px !important; }
   #stage.port #sjHist { left: 38px !important; top: calc(77.4% - 30px) !important; width: 60px !important; height: 60px !important; }
   #stage.port #infoBtn { left: 38px !important; top: calc(83.4% - 30px) !important; width: 60px !important; height: 60px !important; }
-  #stage.port #snd { left: 804px !important; top: calc(77.4% - 30px) !important; width: 60px !important; height: 60px !important; }
-  #stage.port #setBtn { left: 804px !important; top: calc(83.4% - 30px) !important; width: 60px !important; height: 60px !important; }
-  #stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(93.2% - 36px) !important; width: 266px !important; height: 72px !important; }
-  #stage.port #sBal { left: 20px !important; } #stage.port #sWin { left: 317px !important; } #stage.port #sBet { left: 614px !important; }
-  #stage.port .stat small { font-size: 16px !important; }
-  #stage.port .stat b { font-size: 27px !important; }
+  #stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(93.2% - 42.5px) !important; width: 276px !important; height: 85px !important; }
+  #stage.port #sBal { left: 15px !important; } #stage.port #sWin { left: 312px !important; } #stage.port #sBet { left: 608px !important; }
+  #stage.port .stat small { font-size: 21px !important; }
+  #stage.port .stat b { font-size: 33px !important; }
 }
+/* phone: no brazier peeking in at the left edge (Victor 2026-12-17: «слева торчит… огонь, костер… убрать с мобильной»): the v16 square
+   plate is the same picture with the amphora instead, and the amphora stays outside the phone's crop */
+#stage.port:not(.bonus) #bgSea { background-image: url(img/bg_sq_base_v16.webp) !important; }
 </style><script id="gae-variant-js">// Spinjoy standard layout for Odyssey B (concept): the parts of the Spinjoy shell B does not have (status line with game name and clock,
 // bet history button) and the label TOTAL WIN. The route indicator (ship with the current destination on its sail, four stops)
 // sits above the board (desktop) or under the logo (portrait, no permanent hero). Visual proposal only, no game logic.
