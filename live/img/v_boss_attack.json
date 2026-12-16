@@ -1,0 +1,27 @@
+{
+ "name": "attack",
+ "fps": 30,
+ "frames": 150,
+ "size": [
+  764,
+  958
+ ],
+ "crop_px": [
+  0,
+  0,
+  763,
+  958
+ ],
+ "scale": 1.0,
+ "anchor_ground_px": [
+  479.7,
+  905.6
+ ],
+ "master_scale_in_frame": 0.54496,
+ "files": {
+  "packed": "attack.packed.mp4"
+ },
+ "bytes": {
+  "packed": 1620235
+ }
+}
