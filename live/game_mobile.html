@@ -2417,10 +2417,10 @@ img.coin { content: url(img/fx_coin.webp); }
     #ovIntro #goFs{position:absolute;left:50%;top:68%;margin:0!important;transform:translateX(-50%)}
     #stage.port #ovIntro .ovbox{width:96%}
     #stage.port #ovIntro .ovbox{width:98%}   /* the portrait stage is scaled ~0.5: everything inside is set about twice as large */
-    #stage.port #ovIntro .sjpan{left:10%;right:10%;top:48.5%;height:18.5%}
-    #stage.port #ovIntro .sjpan .ovs{font-size:66px!important}
-    #stage.port #ovIntro .sjpan .ovp{font-size:25px!important;margin-top:10px!important}
-    #stage.port #ovIntro #goFs{top:68%;transform:translateX(-50%) scale(1.6);transform-origin:50% 0}
+    #stage.port #ovIntro .sjpan{left:10%;right:10%;top:47.5%;height:18%}
+    #stage.port #ovIntro .sjpan .ovs{font-size:58px!important}
+    #stage.port #ovIntro .sjpan .ovp{font-size:21px!important;margin-top:6px!important}
+    #stage.port #ovIntro #goFs{top:69.5%;transform:translateX(-50%) scale(1.4);transform-origin:50% 0}
     #ldBg{object-fit:cover}
     #ldBg:not([src*="img/tr/cover_"]),#ldBlur:not([src*="img/tr/cover_"]){visibility:hidden!important}`;   /* no flash of the old cover before the new one is set (Victor 2026-12-17: «старая обложка появляется, потом новая») */
   let root, sail, back, isl; const AP_OLD = /[?&]ap=old/.test(location.search);
@@ -2870,26 +2870,24 @@ img.coin { content: url(img/fx_coin.webp); }
     const mk = (cls, src) => { const el = document.createElement(src ? 'img' : 'div'); el.className = 'btfx ' + cls; if (src) el.src = src; ov.insertBefore(el, box); return el; };
     const beam = mk('btbeam', 'img/tr/bt_beam.webp'), bmH = bh * 1.9, bmW = bmH * 353 / 1510;
     Object.assign(beam.style, { left: cx - bmW / 2 + 'px', top: by + bh / 2 - bmH / 2 + 'px', width: bmW + 'px', height: bmH + 'px' });
-    const sw = bw * .62, sh = sw * 770 / 753, s1 = mk('', 'img/tr/bt_sword.webp'), s2 = mk('', 'img/tr/bt_sword.webp');
+    const sw = bw * .62, sh = sw * 770 / 753, s1 = mk('', 'img/tr/bt_sword.webp'), s2 = mk('', 'img/tr/bt_sword_l.webp');   // its own mirrored file: a scaleX flip got lost in the clash tweens
     [s1, s2].forEach(el => Object.assign(el.style, { left: cx - sw / 2 + 'px', top: cy - sh / 2 + 'px', width: sw + 'px', height: sh + 'px' }));
     const fl = mk('btflash'), fs = bw * .55; Object.assign(fl.style, { left: cx - fs / 2 + 'px', top: cy - fs / 2 + 'px', width: fs + 'px', height: fs + 'px' });
-    const txt = box.querySelectorAll('.ovs, .ovp, #goFs');
-    gsap.killTweensOf([box, ...txt]);
+    gsap.killTweensOf(box);   // the text keeps the game's own fade-in (a second one made it blink)
     gsap.timeline({ onComplete: () => { busy = false; } })
-      .set(box, { opacity: 0, scale: .55 }).set(txt, { opacity: 0 })
+      .set(box, { opacity: 0, scale: .55 })
       .fromTo(beam, { scaleY: 0, opacity: 1 }, { scaleY: 1, duration: .32, ease: 'power2.in' }, 0)
       .to(beam, { opacity: 0, scaleX: 2.2, duration: .7, ease: 'power1.out' }, .55)
       .fromTo(s1, { x: -bw * .75, y: bh * .75, rotation: -12, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'power3.in' }, .12)
-      .fromTo(s2, { scaleX: -1, x: bw * .75, y: bh * .75, rotation: 12, opacity: 0 }, { scaleX: -1, x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'power3.in' }, .12)
+      .fromTo(s2, { x: bw * .75, y: bh * .75, rotation: 12, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'power3.in' }, .12)
       .add(() => { try { SND.play('fight_title', 1); } catch (e) {} }, .48)
       .fromTo(fl, { scale: .2, opacity: 1 }, { scale: 2.4, opacity: 0, duration: .55, ease: 'power2.out' }, .48)
       .to([s1, s2], { scale: 1.06, duration: .08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, .48)
-      .to(s2, { scaleX: -1.06, duration: .08, yoyo: true, repeat: 1 }, .48)
-      .to(box, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)' }, .56)
-      .fromTo(txt, { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: .1, duration: .4, ease: 'power2.out' }, .9);
+      .to(box, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.7)' }, .56);
   };
   const t = setInterval(() => { const ov = document.getElementById('ovIntro'); if (!ov) return; clearInterval(t);
-    new MutationObserver(() => { if (ov.classList.contains('vis')) play(ov); }).observe(ov, { attributes: true, attributeFilter: ['class'] }); }, 200);
+    let was = ov.classList.contains('vis');   // only the moment it appears (later class changes re-ran it and the text blinked)
+    new MutationObserver(() => { const now = ov.classList.contains('vis'); if (now && !was) play(ov); was = now; }).observe(ov, { attributes: true, attributeFilter: ['class'] }); }, 200);
 })();
 </script><script id="gae-composition">
 (function (C) {
