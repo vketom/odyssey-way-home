@@ -1,4 +1,4 @@
-<script>(function(){ // the build's switches on by default; the island from #name (the viewer keeps only a plain #name in links)
+<style>#ldBg:not([src*="img/tr/cover_"]),#ldBlur:not([src*="img/tr/cover_"]){visibility:hidden!important}</style><script>(function(){ // the build's switches on by default; the island from #name (the viewer keeps only a plain #name in links)
   var q = location.search, b = (location.hash.match(/^#(cyclops|sirens|scylla|ithaca)$/) || [])[1];
   if (!/[?&]fx=1/.test(q)) { try { history.replaceState(null, '', location.pathname + '?hi=F&lo=X&fx=1' + (b && b !== 'cyclops' ? '&boss=' + b : '') + location.hash); } catch (e) {} }
 })();</script><meta charset="utf-8">
@@ -1296,8 +1296,8 @@ img.coin { content: url(img/fx_coin.webp); }
 /* ===== Victor 2026-12-15 late: foundation fixes ===== */
 /* fight, desktop: logo exactly centred (the game shifts #logo by -50%), health bars on the board's top corners, heroes the same size */
 #stage.bonus:not(.port) #logo { left: 800px !important; top: 26px !important; width: 280px !important; }
-#stage.bonus:not(.port) #hhp { left: 474px !important; top: 182px !important; width: 190px !important; }
-#stage.bonus:not(.port) #hpwrap { left: 937px !important; top: 182px !important; width: 190px !important; }
+#stage.bonus:not(.port) #hhp { left: 474px !important; top: 172px !important; width: 190px !important; }
+#stage.bonus:not(.port) #hpwrap { left: 937px !important; top: 172px !important; width: 190px !important; }
 /* fight, mobile: Cyclops a little to the left so his foot does not show in the gap on the right */
 #stage.port.bonus #boss { left: 430px !important; }
 /* header plates: the name sits in the middle of its plate */
@@ -1983,7 +1983,7 @@ img.coin { content: url(img/fx_coin.webp); }
       '<img class="ban r" src="img/bg_d_banners_r.webp" style="left:94.57%;top:0.0%;width:5.43%;height:41.53%" alt="">' +
       '<img class="br l" src="img/bg_d_branches_l.webp" style="left:5.51%;top:0%;width:12.2%;height:21.69%" alt="">' +
       '<img class="br r" src="img/bg_d_branches_r.webp" style="left:87.13%;top:0%;width:7.14%;height:21.43%" alt="">';
-    if (!/[?&]bgl=0/.test(location.search)) {  // living background v3 (Victor 2026-12-16): hi-res plate (x2) without the fire, banners and branches,
+    if (/[?&]bgl=1/.test(location.search)) {  // Victor 2026-12-17: «артефакты… видосов наложенных» on desktop: off by default, ?bgl=1 shows them; living background v3 (Victor 2026-12-16): hi-res plate (x2) without the fire, banners and branches,
       // the fire, banners and branches drawn over it as cut-out videos with alpha (one Wan loop, 24 fps); Safari HEVC alpha, others VP9 alpha
       s.textContent += '#stage:not(.port) #bgSea:has(#sjbgd.live){background-image:url(img/bg_d_live.webp)!important}'
         + ' #sjbgd video.bgl{position:absolute;object-fit:fill;pointer-events:none}'
@@ -2189,6 +2189,8 @@ img.coin { content: url(img/fx_coin.webp); }
     .sjfx.full{-webkit-mask:none;mask:none}
     .sjfx.hole{-webkit-mask:radial-gradient(closest-side,transparent 20%,#000 36%,#000 80%,transparent);mask:radial-gradient(closest-side,transparent 20%,#000 36%,#000 80%,transparent)}
     @keyframes sjfxp{from{background-position:0 0}to{background-position:calc(var(--w) * -16) 0}}
+    .sjfx.g4{background-size:400% 400%;animation:sjfxg4 var(--d) steps(1,end) forwards}
+    @keyframes sjfxg4{${Array.from({ length: 17 }, (_, i) => `${(i * 100 / 16).toFixed(3)}%{background-position:${(Math.min(i, 15) % 4) * 100 / 3}% ${Math.floor(Math.min(i, 15) / 4) * 100 / 3}%}`).join('')}}
     .sjfx.r2{background-size:calc(var(--w) * 8) calc(var(--w) * 2);animation:sjfxr2 var(--d) steps(1,end) forwards}
     @keyframes sjfxr2{${Array.from({ length: 17 }, (_, i) => `${(i * 100 / 16).toFixed(3)}%{background-position:calc(var(--w) * -${i % 8}) calc(var(--w) * -${Math.floor(Math.min(i, 15) / 8)})}`).join('')}}
     #stage:not(.bonus) #buy::after,#stage:not(.bonus) #boost::after{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;border-radius:inherit;
@@ -2391,8 +2393,8 @@ img.coin { content: url(img/fx_coin.webp); }
     if (CLIPC) setTimeout(() => { const v = document.createElement('video'); v.src = `img/bw/coins_sw_${port ? 'port' : 'land'}.mp4`; v.muted = true; v.playsInline = true;
       Object.assign(v.style, { position: 'absolute', left: 0, top: 0, width: W + 'px', height: H + 'px', objectFit: 'cover', mixBlendMode: 'screen', zIndex: 82, pointerEvents: 'none' });
       stage().append(v); v.play().catch(() => {}); gsap.to(v, { opacity: 0, duration: .35, delay: 2.05, onComplete: () => v.remove() }); }, 550);
-    const coinsFx = () => { if (CLIPC) return; if (root.classList.contains('fin') && (coinsFx.n = (coinsFx.n || 0) + 1) % 2) return; if (LITE && (coinsFx.k = (coinsFx.k || 0) + 1) % 2 === 0) return; if (window.sjCoinSprite && window.sjCoinBurst) { window.sjCoinBurst(root, root.querySelector('.box'), cx, cy, LITE ? 8 : 13, size * .32, Math.hypot(W, H) / 2, .3, 0, .85); return; }   /* behind the medallion and the title */ const big = Math.max(W, H), d = fx('coinrain3', cx + (Math.random() - .5) * size * .1, cy + (Math.random() - .5) * size * .1, big * (1.05 + Math.random() * .2), 1.25, stage(), 82);
-      d.classList.add('hole', 'r2'); /* v109 sheet: 8x2 */ if (Math.random() < .5) d.style.transform = 'translate(-50%,-50%) scaleX(-1)'; };   // keep the centring (it was lost: waves drifted to the lower right)
+    const coinsFx = () => { if (CLIPC) return; if (root.classList.contains('fin') && (coinsFx.n = (coinsFx.n || 0) + 1) % 2) return; if (LITE && (coinsFx.k = (coinsFx.k || 0) + 1) % 2 === 0) return; if (window.sjCoinSprite && window.sjCoinBurst) { window.sjCoinBurst(root, root.querySelector('.box'), cx, cy, LITE ? 8 : 13, size * .32, Math.hypot(W, H) / 2, .3, 0, .85); return; }   /* behind the medallion and the title */ const RN = window.SJRAIN || { name: 'coinrain3', cls: 'r2' }, big = Math.max(W, H), d = fx(RN.name, cx + (Math.random() - .5) * size * .1, cy + (Math.random() - .5) * size * .1, big * (1.05 + Math.random() * .2), 1.25, stage(), 82);
+      d.classList.add('hole', RN.cls); /* v109 x2 sheet: 4x4 */ if (Math.random() < .5) d.style.transform = 'translate(-50%,-50%) scaleX(-1)'; };   // keep the centring (it was lost: waves drifted to the lower right)
     gsap.timeline({ onComplete: () => { clearInterval(glints); clearInterval(shines); stage().classList.remove('sjswon'); root.style.display = 'none'; const v = document.getElementById('sjswv'), bk = document.getElementById('sjswb'); if (bk) bk.style.display = 'none'; num.style.display = 'none'; if (v) { v.style.display = 'none'; try { v.pause(); } catch (e) {} } res(); } })
       .fromTo(q('.dim'), { opacity: 0 }, { opacity: 1, duration: .3 }, 0)
       .add(() => fx('win', cx, cy, size * 1.4, .9), .05)
@@ -2640,11 +2642,15 @@ img.coin { content: url(img/fx_coin.webp); }
     const k = Math.max(.6, Math.min(1.2, (top - 40) / 606)), G = GRID.port;
     gridC = { hero: { x: G.hero.x, y: top + 196 * k, h: G.hero.h * k }, boss: { x: G.boss.x, y: top + 196 * k, h: G.boss.h * k } }; gridAt = now; return gridC; };
   // put an element so that a picture of size (w,h) with ground point (ax,ay) and figure height fig stands on the grid
+  // Victor 2026-12-17: «выходим на главный экран… Одиссей появляется с левой стороны»: the layout places the main-screen hero with inline
+  // styles; the fight overwrote them and unput removed them, so he fell back to the old game's left spot. put keeps them, unput puts them back.
   const put = (el, g, w, h, ax, ay, fig) => { const k = g.h / fig, s = el.style;
+    if (!el.__keep) el.__keep = ['left', 'top', 'width', 'height', 'bottom', 'right'].map(p => [p, s.getPropertyValue(p), s.getPropertyPriority(p)]);
     s.setProperty('left', (g.x - ax * k) + 'px', 'important'); s.setProperty('top', (g.y - ay * k) + 'px', 'important');
     s.setProperty('width', (w * k) + 'px', 'important'); s.setProperty('height', (h * k) + 'px', 'important');
     s.setProperty('bottom', 'auto', 'important'); s.setProperty('right', 'auto', 'important'); };
-  const unput = el => ['left', 'top', 'width', 'height', 'bottom', 'right'].forEach(p => el.style.removeProperty(p));
+  const unput = el => { ['left', 'top', 'width', 'height', 'bottom', 'right'].forEach(p => el.style.removeProperty(p));
+    if (el.__keep) { el.__keep.forEach(([p, v, pr]) => { if (v) el.style.setProperty(p, v, pr); }); el.__keep = null; } };
   const stillMeta = {};
   // each fighter has two layers (canvases). A new picture (an action, the loop again) always comes on the free layer, on top, and fades in
   // over the old one; the old layer is let go only when the fade is over. A layer is placed by the clip whose frame is in it, never by
@@ -2785,7 +2791,7 @@ img.coin { content: url(img/fx_coin.webp); }
       cues = cues.map(x => ({ t: x.t === 2.35 ? it : x.t, fn: x.fn })).concat([{ t: it, fn: () => { if (!F.hero.cur) play('heroHit', 1.25); } }]); }
     return play(name, rate, cues); };
   // fight on from the bonus scene swap; the sprites take the v7 stills while the fight runs and give everything back afterwards
-  const heroStill = () => { F.hero.sp.src = 'img/v7s_odysseus.webp'; };
+  const heroStill = () => { if (!/v7s_/.test(F.hero.sp.getAttribute('src') || '')) F.hero.__src0 = F.hero.sp.getAttribute('src'); F.hero.sp.src = 'img/v7s_odysseus.webp'; };
   new MutationObserver(() => { if (route && !/v7s_odysseus/.test(F.hero.sp.getAttribute('src') || '')) heroStill(); }).observe(F.hero.sp, { attributes: true, attributeFilter: ['src'] });
   const breath = (on) => [F.hero.sp, F.boss.sp].forEach(sp => gsap.getTweensOf(sp).forEach(t => { if (t.vars && 'scaleY' in t.vars) { t.paused(!on); if (!on) gsap.set(sp, { scaleX: 1, scaleY: 1 }); } }));
   const start = () => { if (inFight) return; inFight = true; route = true; setIsland(); setTexts(); gridC = null; breath(false); heroStill(); F.boss.sp.src = `img/v7s_${BH}.webp`;
@@ -2796,7 +2802,8 @@ img.coin { content: url(img/fx_coin.webp); }
   const stop = () => { if (!inFight) return; inFight = false; route = false; breath(true);
     if (F.boss.held && window.sjAdvanceIsland) sjAdvanceIsland();   // boss defeated: the next bonus goes to the next island
     for (const f of [F.hero, F.boss]) { f.on = false; f.cur = null; f.queue = null; f.held = false; f.loop.vs.forEach(park); Object.values(f.acts).forEach(c => park(c.v));
-      f.L.forEach(L => { L.src = null; L.buf = null; L.a = 0; L.fade = null; L.cv.style.opacity = 0; }); f.sp.style.visibility = ''; unput(f.sp); } };
+      f.L.forEach(L => { L.src = null; L.buf = null; L.a = 0; L.fade = null; L.cv.style.opacity = 0; }); f.sp.style.visibility = ''; unput(f.sp); }
+    if (F.hero.__src0) F.hero.sp.src = F.hero.__src0; };
   const eb = window.endBonus;
   // the stage class 'bonus' is the fight: on with the scene swap, off when the game leaves it (then everything goes back at once)
   const st = document.getElementById('stage');
@@ -2995,7 +3002,7 @@ img.coin { content: url(img/fx_coin.webp); }
   // #sjbw must not be its own stacking context or the screen blend sees nothing under it and the clip's black covers the game: the layer has
   // no z-index of its own, its children sit at 70 on the stage; fading is done on the children (opacity on the layer would isolate it again)
   { const c = document.createElement('style'); c.textContent = '#sjbw{z-index:auto!important}#sjbw>*{z-index:70!important}#sjbw .cv{object-fit:cover;mix-blend-mode:screen;pointer-events:none}'; document.head.append(c); }
-  const RAIN = { name: 'coinrain3', r2: true };
+  const RAIN = { name: LITE ? 'coinrain4m' : 'coinrain4', cls: 'g4' }; window.SJRAIN = RAIN;   // v109 x2, 4x4 (Victor: «разлет… который мне нравится»)
   // Victor 2026-12-17: the liked look (the v109 coin rain) goes to the beta; the sprite burst stays in work behind ?coins=sprite
   const SPRITE = /[?&]coins=sprite/.test(location.search); window.sjCoinSprite = SPRITE;   // v109: the same coin rain generated at 512 px per frame (8x2 sheet), sharp
   const cvid = {};
@@ -3064,7 +3071,7 @@ img.coin { content: url(img/fx_coin.webp); }
       root.append(d); setTimeout(() => d.remove(), 860); };
     root.style.display = 'block';
     // the coin rain of the Super Win (Victor: «эталон… Супервин… такие же разлеты… разные по насыщенности, по массе»): BIG WIN 3 waves, WIN 1, SUPER WIN 6
-    const rain = (par, before, x, y, w) => { const d = document.createElement('div'); d.className = 'sjfx hole' + (RAIN.r2 ? ' r2' : '');
+    const rain = (par, before, x, y, w) => { const d = document.createElement('div'); d.className = 'sjfx hole ' + RAIN.cls;
       d.style.cssText = `left:${x}px;top:${y}px;--w:${Math.round(w)}px;--d:1.25s;background-image:url(img/fx/seq_${RAIN.name}.webp)`; if (Math.random() < .5) d.style.transform = 'translate(-50%,-50%) scaleX(-1)';
       par.insertBefore(d, before); setTimeout(() => d.remove(), 1320); };
     const coins = (i) => !SPRITE ? rain(root, title, cx, cy, big * (1.05 + i * .12)) : pburst(root, title, cx, cy, [LITE ? 9 : 14, LITE ? 7 : 11, LITE ? 0 : 9][i], vh * .28, Math.hypot(W, H) / 2, .3); const coinsOld = (i) => burst(root, title, cx, cy, [LITE ? 32 : 64, LITE ? 16 : 34, LITE ? 0 : 24][i], vh * .19, W * .5, H * .5, H, [.12, .3, .3][i]);
@@ -3116,7 +3123,7 @@ img.coin { content: url(img/fx_coin.webp); }
     const H0 = stg.offsetHeight;
     gsap.timeline({ onComplete: () => { r.remove(); if (wroot === r) wroot = null; } })
       .fromTo(gl, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .25, ease: 'power2.out' }, 0).to(gl, { opacity: .35, scale: 1.15, duration: .8 }, .25)
-      .add(() => { if (!SPRITE) { const d = document.createElement('div'); d.className = 'sjfx hole r2'; d.style.cssText = `left:${cx}px;top:${cy - th * .25}px;--w:${Math.round(R.width / k * 1.25)}px;--d:1.25s;background-image:url(img/fx/seq_coinrain3.webp)`; r.insertBefore(d, pl); setTimeout(() => d.remove(), 1320); } }, .04)
+      .add(() => { if (!SPRITE) { const d = document.createElement('div'); d.className = 'sjfx hole ' + RAIN.cls; d.style.cssText = `left:${cx}px;top:${cy - th * .25}px;--w:${Math.round(R.width / k * 1.25)}px;--d:1.25s;background-image:url(img/fx/seq_${RAIN.name}.webp)`; r.insertBefore(d, pl); setTimeout(() => d.remove(), 1320); } }, .04)
       .add(() => SPRITE && pburst(r, pl, cx, cy - th * .25, LITE ? 8 : 12, tw * .2, Math.hypot(R.width, R.height) / k / 2 * .8, .3, 0, 1.3), .04)
       .add(() => 0 && burst(r, pl, cx, cy - th * .25, LITE ? 16 : 30, tw * .19, tw * .8, th * 2.4, H0, .12), .06)
       .fromTo(pl, { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2.2)' }, 0)
@@ -3231,6 +3238,22 @@ img.coin { content: url(img/fx_coin.webp); }
   const t = setInterval(() => { if (typeof window.playLoop !== 'function' || typeof stopLoop !== 'function') return; clearInterval(t);
     const pl = window.playLoop; window.playLoop = (name, ...a) => { if (name === 'heroIdle' && st() && st().classList.contains('port')) return; return pl(name, ...a); };
     setInterval(() => { const C = typeof CLIPS !== 'undefined' && CLIPS.heroIdle; if (C && C.loopOn && st() && st().classList.contains('port') && !(window.S && S.inBonus)) stopLoop('heroIdle'); }, 1000); }, 200);
+})();
+
+// Victor 2026-12-17: «красный компас… меньше, чем остальные иконки». The layered high tiles copy the cell picture's scale when they are made;
+// the compass layer was made mid-change and came out ~5% smaller. Every layered tile now has one scale (the same as the cell picture).
+// «когда нажимаем на спин… кнопка спина» turns: the spin disc spins while the reels spin, both layouts, not in free spins (it shows the count there).
+(() => {
+  const s = document.createElement('style');
+  s.textContent = '#stage .cell .sjl{transform:scale(1.075)!important} #stage.port .cell .sjl{transform:scale(1.11)!important}';
+  document.head.append(s);
+  let tw = null, was = false;
+  setInterval(() => { if (typeof gsap === 'undefined' || !window.S) return; const sp = document.getElementById('spin'), st = document.getElementById('stage'); if (!sp || !st) return;
+    const on = !!S.busy && !S.inBonus && !st.classList.contains('bonus');
+    if (on && !was) { if (tw) tw.kill(); tw = gsap.to(sp, { rotation: '+=360', duration: .7, ease: 'none', repeat: -1 }); }
+    if (!on && was) { if (tw) tw.kill(); tw = null; const r = gsap.getProperty(sp, 'rotation'); gsap.to(sp, { rotation: Math.ceil(r / 360) * 360 + 360, duration: .6, ease: 'power3.out', onComplete: () => gsap.set(sp, { rotation: 0 }) }); }
+    if (st.classList.contains('bonus') && !tw) gsap.set(sp, { rotation: 0 });
+    was = on; }, 60);
 })();
 </script><script id="gae-composition">
 (function (C) {
