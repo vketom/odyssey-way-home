@@ -2411,19 +2411,19 @@ img.coin { content: url(img/fx_coin.webp); }
     #sjisl .sjfx2{position:absolute;pointer-events:none;transform:translate(-50%,-100%);background-repeat:no-repeat;
       background-size:calc(var(--w) * 16) var(--w);width:var(--w);height:var(--w);animation:sjfxp var(--d) steps(16) forwards}
     #ovIntro .rays{display:none}
-    #ovIntro .ovbox{background:url(img/tr/battle3.webp) center top/100% 100% no-repeat;width:min(680px,88%);aspect-ratio:904/618;padding:0!important;box-sizing:border-box}   /* v93: flat, larger */
-    #ovIntro .sjpan{position:absolute;left:12%;right:12%;top:48%;height:19%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    #ovIntro .ovbox{background:url(img/tr/battle4.webp) center top/100% 100% no-repeat;width:min(560px,76%);aspect-ratio:1484/1442;padding:0!important;box-sizing:border-box}   /* v94: taller field (Victor) */
+    #ovIntro .sjpan{position:absolute;left:13%;right:13%;top:36%;height:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
     #ovIntro .sjpan .ovt{display:none!important}   /* Victor: the island name is already on the island plaque */
 
     #ovIntro .sjpan .ovs{font-size:44px!important;margin:0!important;line-height:1.05;background:linear-gradient(180deg,#fffbe6 0%,#ffe48a 40%,#f0b636 70%,#c98a1c 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#ffd66b!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #4a0d06) drop-shadow(0 0 12px rgba(255,200,90,.55))}   /* gold, never dark (Victor) */
-    #ovIntro .sjpan .ovp{font-size:14px!important;max-width:100%!important;margin:8px 0 0!important;line-height:1.3;color:#f3e2c0!important}
-    #ovIntro #goFs{position:absolute;left:50%;top:68%;margin:0!important;transform:translateX(-50%)}
+    #ovIntro .sjpan .ovp{font-size:19px!important;max-width:100%!important;margin:14px 0 0!important;line-height:1.35;color:#f6e7c8!important}
+    #ovIntro #goFs{position:absolute;left:50%;top:71%;margin:0!important;transform:translateX(-50%) scale(1.25);transform-origin:50% 0}
     #stage.port #ovIntro .ovbox{width:96%}
-    #stage.port #ovIntro .ovbox{width:98%}   /* the portrait stage is scaled ~0.5: everything inside is set about twice as large */
-    #stage.port #ovIntro .sjpan{left:10%;right:10%;top:47.5%;height:18%}
+    #stage.port #ovIntro .ovbox{width:86%}   /* the portrait stage is scaled ~0.5: everything inside is set about twice as large */
+    #stage.port #ovIntro .sjpan{left:12%;right:12%;top:36%;height:32%}
     #stage.port #ovIntro .sjpan .ovs{font-size:58px!important}
-    #stage.port #ovIntro .sjpan .ovp{font-size:21px!important;margin-top:6px!important}
-    #stage.port #ovIntro #goFs{top:69.5%;transform:translateX(-50%) scale(1.4);transform-origin:50% 0}
+    #stage.port #ovIntro .sjpan .ovp{font-size:30px!important;margin-top:16px!important}
+    #stage.port #ovIntro #goFs{top:71%;transform:translateX(-50%) scale(1.8);transform-origin:50% 0}
     #ldBg{object-fit:cover}
     #ldBg:not([src*="img/tr/cover_"]),#ldBlur:not([src*="img/tr/cover_"]){visibility:hidden!important}`;   /* no flash of the old cover before the new one is set (Victor 2026-12-17: «старая обложка появляется, потом новая») */
   let root, sail, back, isl; const AP_OLD = /[?&]ap=old/.test(location.search);
@@ -2435,7 +2435,7 @@ img.coin { content: url(img/fx_coin.webp); }
     // (img/tr/approach_land.mp4, colour held to the approved frame), mobile = its own still (img/tr/approach_port.webp); one scene for every
     // location, the v88 plaques in the Super Win style on top (img/tr/pl2_<boss>.webp). ?ap=old = the previous scene and plaques
     root.innerHTML = AP_OLD ? `<div class="back"></div><div id="sjisl"><img class="ap" src="img/tr/approach.webp"><img class="pl" src="img/tr/${PL}.webp"></div>` :
-      `<div class="back"></div><div id="sjisl">${port() ? '<img class="ap" src="img/tr/approach_port.webp">' : '<video class="ap" src="img/tr/approach_land.mp4" poster="img/tr/approach_land.webp" muted playsinline preload="auto"></video>'}` +
+      `<div class="back"></div><div id="sjisl">${port() ? '<video class="ap" src="img/tr/approach_port.mp4" poster="img/tr/approach_port.webp" muted playsinline preload="auto"></video>' : '<video class="ap" src="img/tr/approach_land.mp4" poster="img/tr/approach_land.webp" muted playsinline preload="auto"></video>'}` +
       `<img class="pl" src="img/tr/${PL.replace('pl_', 'pl2_')}.webp"></div>` +
       '<video class="sail" src="img/tr/sail.webm" muted loop playsinline preload="none"></video>' +
       // sail v86 (Victor 2026-12-17: "1,5 секунды максимум… слева с угла нижнего к правому верхнему… парус"): in = Wan sweep up from the
@@ -2454,7 +2454,7 @@ img.coin { content: url(img/fx_coin.webp); }
     const W = vw(), H = vh(), s = Math.max(W, H) * 1.45; Object.assign(sail.style, { width: s + 'px', height: s + 'px', marginLeft: -s / 2 + 'px', marginTop: -s / 2 + 'px' });
     const sw2 = Math.max(W, H * 16 / 9) * 1.3, sh2 = sw2 * 9 / 16; Object.assign(root.querySelector('.fpass').style, { width: sw2 + 'px', height: sh2 + 'px', marginLeft: -sw2 / 2 + 'px', marginTop: -sh2 / 2 + 'px' });
     const f = Math.max(W, H) * 1.04; root.querySelectorAll('.fl').forEach(el => Object.assign(el.style, { width: f + 'px', height: f + 'px', marginLeft: -f / 2 + 'px', marginTop: -f / 2 + 'px' }));
-    const ap = isl.querySelector('.ap'), [aw, ah, ax] = AP_OLD ? [1248, 832, port() ? .4 : .5] : ap.tagName === 'VIDEO' ? [1280, 720, .5] : [1080, 1920, .5], k = Math.max(W / aw, H / ah);
+    const ap = isl.querySelector('.ap'), [aw, ah, ax] = AP_OLD ? [1248, 832, port() ? .4 : .5] : ap.tagName === 'VIDEO' ? (port() ? [720, 1280, .5] : [1280, 720, .5]) : [1080, 1920, .5], k = Math.max(W / aw, H / ah);
     Object.assign(ap.style, { width: aw * k + 'px', height: ah * k + 'px', marginLeft: -aw * k * ax + 'px', marginTop: -ah * k / 2 + 'px' });
     const pl = isl.querySelector('.pl'), pw = AP_OLD ? Math.min(W * .9, H * 1.1, 820) : port() ? Math.min(W * .82, 380) : Math.min(W * .36, H * .7, 520);
     Object.assign(pl.style, { width: pw + 'px', marginLeft: -pw / 2 + 'px', top: H * (port() ? .06 : .03) + 'px' });
@@ -2869,18 +2869,19 @@ img.coin { content: url(img/fx_coin.webp); }
     const box = ov.querySelector('.ovbox'); if (!box || busy) return; busy = true; setTimeout(() => busy = false, 1500);
     ov.querySelectorAll('.btfx').forEach(x => x.remove()); gsap.set(box, { clearProps: 'transform' });
     const O = ov.getBoundingClientRect(), B = box.getBoundingClientRect(), k = O.width / ov.offsetWidth || 1;   // the stage may be scaled
-    const bx = (B.left - O.left) / k, by = (B.top - O.top) / k, bw = B.width / k, bh = B.height / k, cx = bx + bw / 2, cy = by + bh * .2;
+    const bx = (B.left - O.left) / k, by = (B.top - O.top) / k, bw = B.width / k, bh = B.height / k, cx = bx + bw / 2, cy = by + bh * .13;
     const mk = (cls, src) => { const el = document.createElement(src ? 'img' : 'div'); el.className = 'btfx ' + cls; if (src) el.src = src; ov.insertBefore(el, box); return el; };
     const beam = mk('btbeam', 'img/tr/bt_beam.webp'), bmH = bh * 1.9, bmW = bmH * 353 / 1510;
     Object.assign(beam.style, { left: cx - bmW / 2 + 'px', top: by + bh / 2 - bmH / 2 + 'px', width: bmW + 'px', height: bmH + 'px' });
-    const sw = bw * .62, sh = sw * 770 / 753, s1 = mk('', 'img/tr/bt_sword.webp'), s2 = mk('', 'img/tr/bt_sword_l.webp');   // its own mirrored file: a scaleX flip got lost in the clash tweens
+    const sw = bw * .66, sh = sw * 770 / 753, s1 = mk('', 'img/tr/bt_sword.webp'), s2 = mk('', 'img/tr/bt_sword_l.webp');   // its own mirrored file: a scaleX flip got lost in the clash tweens
     [s1, s2].forEach(el => Object.assign(el.style, { left: cx - sw / 2 + 'px', top: cy - sh / 2 + 'px', width: sw + 'px', height: sh + 'px' }));
     const fl = mk('btflash'), fs = bw * .55; Object.assign(fl.style, { left: cx - fs / 2 + 'px', top: cy - fs / 2 + 'px', width: fs + 'px', height: fs + 'px' });
     gsap.killTweensOf(box);   // the text keeps the game's own fade-in (a second one made it blink)
     gsap.timeline({ onComplete: () => { busy = false; } })
       .set(box, { opacity: 0, scale: .55 })
       .fromTo(beam, { scaleY: 0, opacity: 1 }, { scaleY: 1, duration: .32, ease: 'power2.in' }, 0)
-      .to(beam, { opacity: 0, scaleX: 2.2, duration: .7, ease: 'power1.out' }, .55)
+      .to(beam, { opacity: .8, scaleX: 1.5, duration: .6, ease: 'power1.out' }, .55)
+      .add(() => gsap.to(beam, { opacity: .45, scaleX: 1.15, duration: 1.1, yoyo: true, repeat: -1, ease: 'sine.inOut' }), 1.15)   // Victor: glows in a loop until FIGHT
       .fromTo(s1, { x: -bw * .75, y: bh * .75, rotation: -12, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'power3.in' }, .12)
       .fromTo(s2, { x: bw * .75, y: bh * .75, rotation: 12, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .38, ease: 'power3.in' }, .12)
       .add(() => { try { SND.play('fight_title', 1); } catch (e) {} }, .48)
@@ -2890,7 +2891,9 @@ img.coin { content: url(img/fx_coin.webp); }
   };
   const t = setInterval(() => { const ov = document.getElementById('ovIntro'); if (!ov) return; clearInterval(t);
     let was = ov.classList.contains('vis');   // only the moment it appears (later class changes re-ran it and the text blinked)
-    new MutationObserver(() => { const now = ov.classList.contains('vis'); if (now && !was) play(ov); was = now; }).observe(ov, { attributes: true, attributeFilter: ['class'] }); }, 200);
+    const off = () => ov.querySelectorAll('.btfx').forEach(x => { gsap.killTweensOf(x); gsap.to(x, { opacity: 0, duration: .25, onComplete: () => x.remove() }); });
+    ov.addEventListener('click', ev => { if (ev.target.closest('#goFs')) off(); }, true);
+    new MutationObserver(() => { const now = ov.classList.contains('vis'); if (now && !was) play(ov); if (!now && was) off(); was = now; }).observe(ov, { attributes: true, attributeFilter: ['class'] }); }, 200);
 })();
 </script><script id="gae-composition">
 (function (C) {
