@@ -1,0 +1,7 @@
+/* Concept v4, B04/B05: portrait without the permanent full-size hero. The board grows (cells 137 -> 141 stage px), Boost and Buy Bonus move
+   into one row under the board. Rebalanced (v4.1): the board sits lower, centred between the bonus path and the spin bar, and the
+   button row closes the gap above Turbo/Auto, so the freed hero area is not left as an empty floor. Bonus scenes keep their own layout. */
+#stage.port:not(.bonus) #hero, #stage.port:not(.bonus) #heroClip, #stage.port:not(.bonus) #heroSh { display: none !important; }
+#stage.port:not(.bonus) #frame { top: calc(600px + var(--ex,0px)*.3) !important; transform: scale(1.26) !important; }
+#stage.port:not(.bonus) #boost { right: auto !important; left: 46px !important; top: calc(1380px + var(--ex,0px)*.55) !important; width: 390px !important; }
+#stage.port:not(.bonus) #buy { left: auto !important; right: 46px !important; top: calc(1380px + var(--ex,0px)*.55) !important; width: 390px !important; }

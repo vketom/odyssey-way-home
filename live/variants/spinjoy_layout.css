@@ -1,0 +1,536 @@
+/* Spinjoy standard layout for Odyssey B (concept, not the published game).
+   Source of positions: Spinjoy UI template in Anton's PSD (gio_pika_mockup → 2_game.psb, groups UI/landscpe and UI/mobile: 1920x1080 and
+   1080x1920) and the live Spinjoy demos (Gio Pika, desktop and phone, 2026-12-09). B stage is 1600x900 / 900x1600, so every coordinate is
+   the Spinjoy one × 0.8333. Button art: concept/spinjoy_ui/img/sj_*.png cut from the same template. Portrait: bottom group anchored to the
+   bottom (+ex on taller phones). */
+
+/* ---------- common ---------- */
+#barbg, .barshine, #sep1, #sep2, #sep3, #map, #heroSh { display: none !important; }
+#bar, #stage.port #bar { left: 0 !important; top: 0 !important; bottom: auto !important; width: 100% !important; height: 100% !important; pointer-events: none; z-index: 8; }
+#bar > * { pointer-events: auto; }
+#util, #stage.port #util { left: 0 !important; top: 0 !important; width: 100%; height: 100%; display: block !important; pointer-events: none; z-index: 9; }
+#util .ub, #util #snd, #sjHist { position: absolute; display: block !important; pointer-events: auto; border: 0 !important; border-radius: 50%; box-shadow: none !important;
+  background: center/contain no-repeat transparent !important; color: transparent !important; }
+#util .ub svg, #util #snd svg, .coinb svg { display: none !important; }
+#util #setBtn { background-image: url(img/sj_settings.png) !important; }
+#util #infoBtn { background-image: url(img/sj_help.png) !important; }
+#util #snd { background-image: url(img/sj_sound.png) !important; }
+#util #sjHist { background-image: url(img/sj_history.png) !important; }
+
+.stat, #stage.port .stat { bottom: auto !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: url(img/sj_plaque.png) center/100% 100% no-repeat; }
+.stat small { font: 800 15px/1 var(--f-ui, sans-serif) !important; letter-spacing: .04em; color: #f4e39a !important; text-shadow: 0 1px 0 #000; }
+.stat b, #stage.port .stat b { font: 800 25px/1.05 var(--f-ui, sans-serif) !important; color: #fff !important; letter-spacing: 0; }
+#sWin b { color: #fff !important; }
+#sBet { background-image: url(img/sj_plaque_bet_blank.png); }
+#sBet .betrow { display: block; }
+#betMinus, #betPlus { position: absolute; top: 0; width: 18%; height: 100%; opacity: 0; }
+#betMinus { left: 0; } #betPlus { right: 0; }
+
+#spin, #stage.port #spin { bottom: auto !important; background: url(img/sj_spin.png) center/contain no-repeat !important; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); }
+#spin .arr, #spin::before { display: none !important; }
+.coinb, #stage.port .coinb { bottom: auto !important; border: 0 !important; box-shadow: none !important; background: center/contain no-repeat transparent !important; }
+#stage #turbo { background-image: url(img/sj_turbo.png) !important; }
+#stage #auto { background-image: url(img/sj_auto.png) !important; }
+#turbo[aria-pressed="true"], #auto.on { filter: drop-shadow(0 0 12px rgba(255,214,120,.9)) brightness(1.2); }
+
+#buy, #boost, #stage.port #buy, #stage.port #boost { bottom: auto !important; right: auto !important; justify-content: center !important; padding: 0 20px 4px !important; }
+/* Victor 2026-12-10: the buttons carry only their name, centred (no price or boost note under it) */
+#buy small, #boost small { display: none !important; }
+
+/* status line of the Spinjoy shell: game name left, clock right */
+#sjbar { position: absolute; left: 0; right: 0; top: 0; z-index: 12; display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  font: 500 15px var(--f-ui, sans-serif); color: #fff; text-shadow: 0 1px 2px #000; }
+#sjbar .nm { display: flex; align-items: center; gap: 6px; }
+#sjbar img { width: 30px; height: 30px; }
+
+/* ---------- desktop 1600x900 (Spinjoy 1920x1080 × .8333) ---------- */
+#stage:not(.port) #sjbar { padding: 4px 14px 0 14px; }
+#stage:not(.port) #logo { left: 207px; top: 50px; width: 320px; }
+/* the board is a little smaller (1.05 instead of 1.2) so the route indicator fits above it, centred */
+#stage:not(.port) #frame { left: 460px; top: 168px; transform: scale(1.05); transform-origin: 50% 0; }
+#stage:not(.port) #buy { left: 79px; top: 420px; width: 258px; height: 90px; font-size: 27px; }
+#stage:not(.port) #boost { left: 79px; top: 540px; width: 258px; height: 90px; font-size: 27px; }
+#stage:not(.port) #buy small, #stage:not(.port) #boost small { font-size: 11px; }
+#stage:not(.port) #spin { left: 1379px; top: 598px; width: 196px; height: 196px; }
+#stage:not(.port) #auto { left: 1483px; top: 484px; width: 98px; height: 98px; }
+#stage:not(.port) #turbo { left: 1266px; top: 684px; width: 98px; height: 98px; }
+#stage:not(.port) #sBal { left: 309px; top: 828px; width: 266px; height: 66px; }
+#stage:not(.port) #sWin { left: 675px; top: 828px; width: 266px; height: 66px; }
+#stage:not(.port) #sBet { left: 1025px; top: 828px; width: 266px; height: 66px; }
+#stage:not(.port) #setBtn { left: 21px; top: 834px; width: 62px; height: 62px; }
+#stage:not(.port) #sjHist { display: none !important; }
+#stage:not(.port) #infoBtn { left: 1421px; top: 834px; width: 62px; height: 62px; }
+#stage:not(.port) #snd { left: 1515px; top: 834px; width: 62px; height: 62px; }
+#stage:not(.port):not(.bonus) #hero { left: 1150px; bottom: 0; height: 780px; z-index: 3; }
+
+/* ---------- portrait 900x1600 (Spinjoy 1080x1920 × .8333) ----------
+   On taller phones Spinjoy keeps every element at the same share of the screen height (measured on the live Gio Pika demo at 430x932):
+   each element is placed by its centre as a percentage of the stage height, sizes stay. Our board is 6x5 (theirs 6x6): it sits half a row
+   lower and BONUS/BOOST stay attached under it. */
+#stage.port #sjbar { padding: 6px 12px 0 12px; font-size: 22px; }
+#stage.port #sjbar img { width: 34px; height: 34px; }
+/* portrait without a permanent hero (AN-007, Victor 2026-12-10): smaller logo centred, the route with the ship under it */
+#stage.port #logo { left: 450px; top: calc(50% - 925px) !important; bottom: auto !important; width: 400px; }
+/* the hero is a video canvas on desktop browsers and a still image in the phone (lite) mode: hide both */
+#stage.port:not(.bonus) #heroClip, #stage.port:not(.bonus) #hero, #stage.port:not(.bonus) #heroSh { display: none !important; }
+#stage.port #bgSea { background-position: 50% center !important; }  /* the trident of the floor mosaic in the middle */
+/* portrait copy of the sea background without the distant galley (it doubled the route ship); the sea video has it too, so it stays off here */
+#stage.port #bgSea { background-image: url(img/bg_sq_base.webp) !important; background-position: center !important; background-size: cover !important; } /* square master (PSD), Victor 2026-12-15 */
+#stage.port #bgVid { display: none !important; }
+#stage.port:not(.bonus) #hero { left: 30px; top: 4.4% !important; bottom: auto; height: 1000px; z-index: 4 !important; filter: drop-shadow(0 10px 22px rgba(0,0,0,.5)); }
+#stage.port:not(.bonus) #heroClip { z-index: 4 !important; }
+#stage.port #frame { left: 110px; top: calc(50% - 330px) !important; bottom: auto; transform: scale(1.276); transform-origin: 50% 0; }
+#stage.port #buy { left: 77px; top: calc(50% + 434px) !important; bottom: auto !important; width: 270px; height: 100px; font-size: 26px; z-index: 9; }
+#stage.port #boost { left: 553px; top: calc(50% + 434px) !important; bottom: auto !important; width: 270px; height: 100px; font-size: 31px; z-index: 9; }
+/* shorter phones (16:9): the header and the buttons tighten so nothing overlaps */
+@media (min-aspect-ratio: 1/2) {
+  #stage.port #logo { top: calc(50% - 756px) !important; width: 290px; }
+  #stage.port #buy, #stage.port #boost { top: calc(50% + 402px) !important; height: 84px; width: 250px; }
+  #stage.port #buy { left: 92px; font-size: 24px; } #stage.port #boost { left: 558px; font-size: 28px; }
+}
+#stage.port #spin { left: 350px; top: calc(82.69% - 99.5px) !important; bottom: auto !important; width: 199px; height: 199px; }
+#stage.port #auto, #stage.port.bonus #auto { left: 219px !important; top: calc(85.19% - 59px) !important; bottom: auto !important; width: 118px; height: 118px; }
+#stage.port #turbo, #stage.port.bonus #turbo { left: 563px !important; top: calc(85.19% - 59px) !important; bottom: auto !important; width: 118px; height: 118px; }
+#stage.port #sjHist { left: 41px; top: calc(83.44% - 31.5px) !important; bottom: auto !important; width: 63px; height: 63px; }
+#stage.port #infoBtn { left: 41px; top: calc(87.69% - 31.5px) !important; bottom: auto !important; width: 63px; height: 63px; }
+#stage.port #snd { left: 732px; top: calc(87.81% - 31.5px) !important; bottom: auto !important; width: 63px; height: 63px; }
+#stage.port #setBtn { left: 801px; top: calc(87.81% - 31.5px) !important; bottom: auto !important; width: 63px; height: 63px; }
+#stage.port #sBal { left: 34px; top: calc(96.25% - 29.5px) !important; bottom: auto !important; width: 189px; height: 59px; }
+#stage.port #sWin { left: 356px; top: calc(96.25% - 29.5px) !important; bottom: auto !important; width: 189px; height: 59px; }
+#stage.port #sBet { left: 669px; top: calc(96.25% - 29.5px) !important; bottom: auto !important; width: 189px; height: 59px; }
+#stage.port .stat small { font-size: 13px !important; }
+#stage.port .stat b { font-size: 21px !important; }
+
+/* ---------- bonus (fight) ----------
+   Desktop: Odysseus stands lower so the logo does not cover his head; both health bars ride on the top edge of the board.
+   Portrait: the fighters take the character zone above the board (where Spinjoy keeps its character), not the control zone. */
+/* (Victor 2026-12-15 late) the hero keeps the B fight size again: the logo is centred now, so it no longer covers his head */
+#stage:not(.port) #hhp { left: 384px !important; top: 26px !important; width: 300px; }
+#stage:not(.port) #hpwrap { left: 916px !important; top: 26px !important; width: 300px; }
+#stage.port.bonus #hero { left: -20px !important; top: 5% !important; bottom: auto !important; height: 640px !important; z-index: 4 !important; }
+#stage.port.bonus #boss { left: 470px !important; top: 4% !important; bottom: auto !important; height: 690px !important; z-index: 4 !important; }
+#stage.port.bonus #heroClip, #stage.port.bonus #bossClip { z-index: 4 !important; }
+#stage.port #hhp { left: 24px !important; top: calc(50% - 400px) !important; width: 300px; }
+#stage.port #hpwrap { left: 576px !important; top: calc(50% - 400px) !important; width: 300px; }
+#stage.port #fsBadge { left: 450px !important; top: calc(50% + 352px) !important; bottom: auto !important; }
+#stage.port #multBadge { left: 450px !important; top: calc(50% - 440px) !important; bottom: auto !important; }
+
+/* symbol weight (Victor 2026-12-10, references Vikings Go to Valhalla, 3 Witch Pots, Gift of the Gods): high symbols are square tiles that
+   fill the cell edge to edge; low symbols stand without a backing and a little smaller. No dimming: that is the win-presentation state. */
+.cell img[src*="img/l_"] { transform: scale(1.13); }
+.cell img[src*="img/x_mult"] { filter: saturate(.8) drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.cell img[src*="img/s_"] { transform: scale(1.13); filter: drop-shadow(0 0 5px rgba(255,214,120,.95)) drop-shadow(0 0 12px rgba(255,170,60,.6)) drop-shadow(0 4px 6px rgba(0,0,0,.55)) brightness(1.07) saturate(1.12); }  /* highs glow gold so they read first */
+
+/* reel separation preview (?sep, Victor 2026-12-10: "не хватает распила"): dark reel lanes, gold separators between columns,
+   a gap around every tile so the board stops reading as one carpet */
+#stage.sjlanes #reels { background: repeating-linear-gradient(90deg, rgba(4,2,10,.62) 0 109px, rgba(0,0,0,0) 109px 112px); }
+#stage.sjlanes .colsep { width: 2px !important; margin-left: -1px; background: linear-gradient(transparent, rgba(242,197,92,.85) 12%, rgba(255,226,150,.95) 50%, rgba(242,197,92,.85) 88%, transparent) !important; box-shadow: 0 0 6px rgba(255,190,90,.6); z-index: 2; }
+#stage.sjlanes .cell img[src*="img/l_"], #stage.sjlanes .cell img[src*="img/x_"], #stage.sjlanes .cell img[src*="img/s_"] { transform: scale(var(--tile, 1.23)); }
+
+/* swapped symbols: the game's win sprites still hold the old art, so wins show the new still tile instead */
+.cell .spr { display: none !important; }
+/* the compass replaces the owl orb: no ×N number on it */
+.cell .mv { display: none !important; }
+/* BUY BONUS: text inside the laurel wreaths */
+#stage.port #buy { font-size: 21px !important; letter-spacing: .01em; padding: 0 46px 4px !important; }
+#stage:not(.port) #buy { font-size: 23px !important; padding: 0 44px 4px !important; }
+@media (min-aspect-ratio: 1/2) { #stage.port #buy { font-size: 19px !important; } }
+/* big-win coin shower: the game drops img/l_coin.webp, which is now a low tile; show the original coin instead */
+img.coin { content: url(img/fx_coin.webp); }
+
+/* calmer background candidates (?bg=a quiet sunset, ?bg=b blue hour at Ithaca); the sea video loop of the old background is hidden */
+#stage.bgA #bgSea { background-image: url(img/bg_alt_a_desktop.webp) !important; background-position: center !important; }
+#stage.bgB #bgSea { background-image: url(img/bg_alt_b_desktop.webp) !important; background-position: center !important; }
+#stage.port.bgA #bgSea { background-image: url(img/bg_alt_a_portrait.webp) !important; background-position: center bottom !important; }
+#stage.port.bgB #bgSea { background-image: url(img/bg_alt_b_portrait.webp) !important; background-position: center bottom !important; }
+#stage.bgA #bgVid, #stage.bgB #bgVid, #stage.bgB #amb { display: none !important; }
+
+/* tighter board (Victor 2026-12-11): 4 px from the frame to the tiles instead of 12, same reel position */
+#frame { width: 680px !important; height: 568px !important; }
+#reels { left: 4px !important; top: 4px !important; }
+.sjsep { z-index: 3; }
+/* desktop: logo a little lower, BUY BONUS and BOOST closer */
+#stage:not(.port) #logo { top: 95px !important; }
+#stage:not(.port) #boost { top: 525px !important; }
+/* desktop: logo and buttons centred in the space left of the board, equal margins to the screen edge and to the board (Victor 2026-12-11) */
+#stage:not(.port) #logo { left: 222px !important; }
+#stage:not(.port) #buy, #stage:not(.port) #boost { left: 92px !important; }
+/* desktop with the hero header on the board: board a bit smaller and lower so the heroes fit under the status line */
+#stage:not(.port) #frame { top: 214px !important; transform: scale(.96) !important; }
+/* lows on nuggets: smaller than the cell so the board breathes (Victor 2026-12-15) */
+#stage.sjlanes .cell img[src*="img/l_"] { transform: scale(1.06); }
+/* Victor 2026-12-15, fight as the reference screen: the game's disabled bet coins (gold) showed over the Spinjoy plaque in the bonus;
+   keep the plaque identical to the base game and only dim it while the bet is locked. Logo centred between the health bars, as in B. */
+#betMinus, #betPlus, #betMinus:disabled, #betPlus:disabled { opacity: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+#stage.bonus #sBet { filter: brightness(.78) saturate(.85); }
+#stage.bonus:not(.port) #logo { left: 685px !important; top: 34px !important; width: 230px !important; }
+
+/* ===== Victor 2026-12-15 late: foundation fixes ===== */
+/* fight, desktop: logo exactly centred (the game shifts #logo by -50%), health bars on the board's top corners, heroes the same size */
+#stage.bonus:not(.port) #logo { left: 800px !important; top: 26px !important; width: 280px !important; }
+#stage.bonus:not(.port) #hhp { left: 474px !important; top: 182px !important; width: 190px !important; }
+#stage.bonus:not(.port) #hpwrap { left: 937px !important; top: 182px !important; width: 190px !important; }
+/* fight, mobile: Cyclops a little to the left so his foot does not show in the gap on the right */
+#stage.port.bonus #boss { left: 430px !important; }
+/* header plates: the name sits in the middle of its plate */
+#sjhead .nm { display: flex !important; align-items: center; justify-content: center; line-height: 1 !important; padding-top: 4px !important; box-sizing: border-box; }
+/* BUY BONUS and BOOST: one text size (a little larger than BUY BONUS was) */
+#stage:not(.port) #buy, #stage:not(.port) #boost { font-size: 24px !important; }
+#stage.port #buy, #stage.port #boost { font-size: 25px !important; }
+@media (min-aspect-ratio: 1/2) { #stage.port #buy, #stage.port #boost { font-size: 23px !important; } }
+/* mobile bet: the plaque with − and +, and full-height hit zones on them */
+#stage.port #sBet { background-image: url(img/sj_plaque_bet_blank.png) !important; }
+#stage.port #betMinus, #stage.port #betPlus { top: 0 !important; width: 22% !important; height: 100% !important; }
+/* mobile: taller rows. The board is stretched vertically and the tiles and the hero header are scaled back, so nothing is distorted */
+#stage.port #frame { transform: scale(1.276, 1.36) !important; }
+#stage.port.sjlanes .cell img[src*="img/l_"] { transform: scale(1.06, .994) !important; }
+#stage.port.sjlanes .cell img[src*="img/x_"], #stage.port.sjlanes .cell img[src*="img/s_"] { transform: scale(var(--tile, 1.23), calc(var(--tile, 1.23) * .938)) !important; }
+#stage.port #sjhead { transform: scaleY(.938); transform-origin: 50% 100%; }
+/* the taller board ends lower: BUY BONUS and BOOST step down so they do not touch it */
+#stage.port #buy, #stage.port #boost { margin-top: 20px !important; }
+/* one line on both buttons at the shared size */
+#buy, #boost { white-space: nowrap !important; }
+#stage:not(.port) #buy { padding: 0 32px 4px !important; }
+/* heroes keep their own colours in the fight (the game added sepia there): Odysseus looks like on the main screen; only the ground shadow */
+#stage.bonus #hero, #stage.bonus #boss, #stage.bonus .clip { filter: drop-shadow(0 18px 26px rgba(0,0,0,.6)) !important; }
+
+/* Victor 2026-12-15 evening: no cast shadows under the heroes; fight logo up off the board; low stones 5% smaller; phone fight heroes lower, cut at the shins by the board */
+#hero, #boss, .clip, #stage.bonus #hero, #stage.bonus #boss, #stage.bonus .clip, #stage.port:not(.bonus) #hero { filter: none !important; }
+#heroSh, #bossSh { display: none !important; }
+#stage.bonus:not(.port) #logo { top: 2px !important; }
+#stage.sjlanes:not(.port) .cell img[src*="img/l_"] { transform: scale(1.007) !important; }
+#stage.port.sjlanes .cell img[src*="img/l_"] { transform: scale(1.007, .944) !important; }
+#stage.port.bonus #hero { top: 9% !important; z-index: 2 !important; }
+#stage.port.bonus #boss { top: 8% !important; z-index: 2 !important; }
+#stage.port.bonus #heroClip, #stage.port.bonus #bossClip { z-index: 2 !important; }
+
+/* Victor 2026-12-15 late: fight heroes' feet go just below the bottom edge; the Cyclops toned toward Odysseus (less orange, less saturated) */
+#stage.bonus #boss, #stage.bonus #bossClip { filter: saturate(.84) brightness(.96) contrast(1.04) hue-rotate(-4deg) !important; }
+/* bonus UI state: counter medallion in place of the spin button */
+#sjfs { display: none; }
+#stage.bonus #spin { background: radial-gradient(circle at 50% 38%, #3a2a14 0%, #160d06 70%) !important; border: 4px solid #e9c46a !important; border-radius: 50% !important;
+  box-shadow: 0 0 0 3px #6b4a16, 0 0 22px rgba(255,200,90,.55), inset 0 0 18px rgba(0,0,0,.8) !important; }
+#stage.bonus #spin::before, #stage.bonus #spin::after { display: none !important; }
+#stage.bonus #sjfs { display: flex; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
+  font-family: 'Cinzel', 'Cinzel Decorative', serif; color: #ffe7a6; text-shadow: 0 2px 4px #000, 0 0 10px rgba(255,190,80,.6); line-height: 1; }
+#stage.bonus #sjfs i { font-style: normal; font-weight: 900; font-size: 15px; letter-spacing: .06em; }
+#stage.bonus #sjfs b { font-weight: 900; font-size: 64px; margin-top: 4px; }
+#stage.bonus #auto, #stage.bonus #turbo { display: none !important; }
+#stage.bonus #fsBadge { opacity: 0 !important; }
+/* free-spins counter on the approved bronze compass disc (Victor 2026-12-15): number centred, FREE SPINS under it */
+#stage.bonus #spin { background: url(img/sj_fs_disc.png) center/contain no-repeat !important; border: 0 !important; border-radius: 50% !important;
+  box-shadow: 0 0 24px rgba(255,196,90,.45) !important; }
+#stage.bonus #sjfs { justify-content: center; padding-top: 6%; box-sizing: border-box; }
+#stage.bonus #sjfs b { font-size: 76px; margin: 0; color: #ffe3a0; text-shadow: 0 2px 0 #8a5a1c, 0 4px 6px rgba(0,0,0,.85), 0 0 14px rgba(255,200,100,.55); }
+#stage.bonus #sjfs i { font-size: 13px; margin-top: 2px; color: #f6dd9a; letter-spacing: .08em; }
+#stage.port.bonus #sjfs b { font-size: 70px; }
+/* Victor 2026-12-15: Buy Bonus and Boost in the spin button's style (gold rim, meander, enamel face), text stays live; spin a bit more visible */
+#stage #buy, #stage #boost { background: url(img/sj_plate_buy.png) center/100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important;
+  color: #fff4d6 !important; text-shadow: 0 2px 0 rgba(60,10,10,.9), 0 3px 8px rgba(0,0,0,.7) !important; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+#stage #boost { background-image: url(img/sj_plate_boost.png) !important; text-shadow: 0 2px 0 rgba(5,45,45,.9), 0 3px 8px rgba(0,0,0,.7) !important; }
+#stage #buy::before, #stage #buy::after, #stage #boost::before, #stage #boost::after { display: none !important; }
+#stage:not(.bonus) #spin { filter: drop-shadow(0 0 10px rgba(255,205,110,.55)) drop-shadow(0 6px 12px rgba(0,0,0,.5)) !important; }
+
+/* Victor 2026-12-15 late: Odysseus bigger with his feet visible; human bosses (Siren, Scylla, Antinous) as tall as Odysseus, the Cyclops stays
+   a giant; no vignette over the heroes on the phone; the phone fight logo centred and a little higher */
+#stage.bonus:not(.port) #hero { height: 850px !important; bottom: 2px !important; left: -50px !important; }
+#stage.bonus:not(.port) #boss { bottom: 2px !important; }
+#stage.sjhuman.bonus:not(.port) #boss { height: 790px !important; left: 1110px !important; }
+#stage.port .vign { display: none !important; }
+#stage.port.bonus #hero { height: 700px !important; }
+#stage.sjhuman.port.bonus #boss { height: 650px !important; top: 9% !important; left: 560px !important; }
+#stage.port.bonus #logo { left: 50% !important; top: 0.6% !important; }
+#stage.sjhuman.bonus #boss { opacity: 1 !important; visibility: visible !important; }  /* no clips for the new bosses yet: the still stays on during attack and hit */
+/* Victor 2026-12-15 later: Odysseus ~5% smaller and lower, level with the human bosses, a bit shorter than the Cyclops; phone bosses further left */
+#stage.bonus:not(.port) #hero { height: 800px !important; bottom: -4px !important; left: -40px !important; }
+#stage.sjhuman.bonus:not(.port) #boss { height: 800px !important; bottom: -4px !important; left: 1100px !important; }
+#stage.port.bonus #hero { height: 665px !important; }
+#stage.sjhuman.port.bonus #boss { left: 455px !important; height: 650px !important; }
+/* contact shadows: only in the fight, under the figures, above the background */
+.sjsh { position: absolute; display: none; pointer-events: none; z-index: 2; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.62) 0%, rgba(0,0,0,.38) 38%, rgba(0,0,0,0) 72%); }
+#stage.bonus:not(.port) .sjsh { display: block; }
+#stage.bonus:not(.port) #hero, #stage.bonus:not(.port) #heroClip, #stage.bonus:not(.port) #boss, #stage.bonus:not(.port) #bossClip { z-index: 3 !important; }
+/* Odysseus toned to each location (in the build: a Spine slot tint, no extra files) */
+#stage.bonus.sjloc-sirens #hero, #stage.bonus.sjloc-sirens #heroClip { filter: brightness(.98) saturate(.95) !important; }
+#stage.bonus.sjloc-scylla #hero, #stage.bonus.sjloc-scylla #heroClip { filter: brightness(.93) saturate(.9) !important; }
+#stage.bonus.sjloc-ithaca #hero, #stage.bonus.sjloc-ithaca #heroClip { filter: brightness(.86) saturate(.88) contrast(1.04) !important; }
+/* Victor 2026-12-15 night: Antinous a little smaller and lower (feet level with the others); the Cyclops bigger on desktop, his right foot
+   going past the bottom edge; contact shadows stronger */
+.sjsh { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.78) 0%, rgba(0,0,0,.5) 35%, rgba(0,0,0,0) 72%) !important; }
+/* hero header proposals: shared fixes (smaller crystals, labels lifted) */
+#sjhead .gm { width: 18px !important; height: 18px !important; }
+#sjhead .nm { line-height: 28px !important; height: 30px !important; padding-bottom: 2px !important; box-sizing: border-box; font-size: 11px !important; width: 104px !important; }
+/* A quiet: no panel, a thin gold line under the row */
+#sjhead.hdr-a { background: none !important; box-shadow: none !important; border-bottom: 2px solid rgba(242,197,92,.75); border-radius: 0 !important; }
+#sjhead.hdr-a .c+.c::before { opacity: .35; }
+#sjhead.hdr-a .c::after { opacity: .14; }
+#stage:not(.port) #sjhead.hdr-a .c>img { height: 112px !important; bottom: 34px !important; }
+/* B medallions */
+#sjhead.hdr-b { background: linear-gradient(180deg, rgba(12,8,24,.25), rgba(12,8,24,.6)) !important; box-shadow: 0 0 0 1px rgba(242,197,92,.6) !important; }
+#sjhead.hdr-b .c::after, #sjhead.hdr-b .c+.c::before { display: none; }
+#sjhead.hdr-b .c>img { width: 84px !important; height: 84px !important; max-width: none !important; object-fit: cover !important; object-position: 50% 8% !important;
+  border-radius: 50%; -webkit-mask-image: none !important; mask-image: none !important; bottom: 40px !important;
+  border: 3px solid var(--c); box-shadow: 0 0 0 2px #e9c46a, 0 0 14px color-mix(in srgb, var(--c) 60%, transparent), inset 0 0 12px rgba(0,0,0,.6); background: #140c22; }
+#stage.port #sjhead.hdr-b .c>img { width: 104px !important; height: 104px !important; }
+/* C arches */
+#sjhead.hdr-c { background: none !important; box-shadow: none !important; }
+#sjhead.hdr-c .c+.c::before { display: none; }
+#sjhead.hdr-c .c::after { display: none; }
+#sjhead.hdr-c .c>img { width: 96px !important; height: 100px !important; max-width: none !important; object-fit: cover !important; object-position: 50% 6% !important;
+  border-radius: 48px 48px 6px 6px; -webkit-mask-image: none !important; mask-image: none !important; bottom: 40px !important;
+  border: 2px solid #e9c46a; background: radial-gradient(circle at 50% 35%, var(--c), #120a1e 75%); box-shadow: 0 4px 10px rgba(0,0,0,.5), 0 0 12px color-mix(in srgb, var(--c) 45%, transparent); }
+#stage.port #sjhead.hdr-c .c>img { width: 118px !important; height: 124px !important; border-radius: 59px 59px 8px 8px; }
+/* D current layout, muted */
+#sjhead.hdr-d { background: linear-gradient(180deg, rgba(10,6,22,.35), rgba(12,6,22,.78)) !important; box-shadow: 0 0 0 1.5px rgba(242,197,92,.7), 0 8px 16px rgba(0,0,0,.4) !important; }
+#sjhead.hdr-d .c::after { opacity: .16; }
+#sjhead.hdr-d .c>img { filter: brightness(.92) drop-shadow(0 6px 10px rgba(0,0,0,.55)) !important; }
+/* E/F/G: generated header icons in their own frames (arches, medallions, gems), no panel: the icon carries the frame */
+#sjhead.hdr-e, #sjhead.hdr-f, #sjhead.hdr-g { background: none !important; box-shadow: none !important; }
+#sjhead.hdr-e .c+.c::before, #sjhead.hdr-f .c+.c::before, #sjhead.hdr-g .c+.c::before, #sjhead.hdr-e .c::after, #sjhead.hdr-f .c::after, #sjhead.hdr-g .c::after { display: none; }
+#sjhead.hdr-e .c>img, #sjhead.hdr-f .c>img, #sjhead.hdr-g .c>img { -webkit-mask-image: none !important; mask-image: none !important; max-width: 150px !important;
+  height: 104px !important; bottom: 38px !important; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)) !important; }
+#stage.port #sjhead.hdr-e .c>img, #stage.port #sjhead.hdr-f .c>img, #stage.port #sjhead.hdr-g .c>img { height: 126px !important; bottom: 40px !important; }
+#sjhead.hdr-e .gems, #sjhead.hdr-f .gems, #sjhead.hdr-g .gems { margin-bottom: 0; }
+#stage:not(.port) #sjhead.hdr-e .c>img, #stage:not(.port) #sjhead.hdr-f .c>img, #stage:not(.port) #sjhead.hdr-g .c>img { height: 132px !important; max-width: 170px !important; bottom: 34px !important; }
+#stage.port #sjhead.hdr-e .c>img, #stage.port #sjhead.hdr-f .c>img, #stage.port #sjhead.hdr-g .c>img { height: 140px !important; }
+/* P1-P3: the header as ONE generated artwork (Victor 2026-12-15: integrated, individual poses); the game draws crystals and names on a
+   slim strip under it, the art keeps the board's thin gold frame */
+#sjhead.hdr-p1, #sjhead.hdr-p2, #sjhead.hdr-p3 { background: url(img/hdr_panel_2.webp) top center/100% auto no-repeat, linear-gradient(180deg, #1a1226, #120c1c) !important;
+  box-shadow: 0 0 0 2px rgba(242,197,92,.85), 0 8px 18px rgba(0,0,0,.45) !important; border-radius: 6px !important; overflow: hidden; }
+#sjhead.hdr-p1 { background-image: url(img/hdr_panel_1.webp), linear-gradient(180deg, #1a1226, #120c1c) !important; }
+#sjhead.hdr-p3 { background-image: url(img/hdr_panel_3.webp), linear-gradient(180deg, #1a1226, #120c1c) !important; }
+#sjhead.hdr-p1 .c>img, #sjhead.hdr-p2 .c>img, #sjhead.hdr-p3 .c>img, #sjhead[class*=hdr-p] .c::after, #sjhead[class*=hdr-p] .c+.c::before { display: none !important; }
+#stage:not(.port) #sjhead[class*=hdr-p] { height: 186px !important; }
+#stage.port #sjhead[class*=hdr-p] { height: 196px !important; }
+#sjhead[class*=hdr-p] .c { padding-bottom: 6px !important; }
+#sjhead[class*=hdr-p] .nm { height: 24px !important; line-height: 22px !important; font-size: 10px !important; width: 96px !important; }
+/* P1B (Victor 2026-12-15: concept 1, the heads break out above the frame): the artwork's frame line sits on the header's top edge,
+   the heads rise above it on transparency; crystals and names on a slim strip under the art */
+#sjhead.hdr-p1b { background: linear-gradient(180deg, #1a1226, #120c1c) !important; box-shadow: none !important; overflow: visible !important;
+  border: 2px solid rgba(242,197,92,.85); border-top: 0; border-radius: 0 0 8px 8px !important; height: 176px !important; }
+#sjhead.hdr-p1b::before { content: ""; position: absolute; left: -2px; right: -2px; top: -22px; height: 156px; z-index: 0; pointer-events: none;
+  background: url(img/hdr_panel_1b.webp) top center/100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+#sjhead.hdr-p1b .c { z-index: 1; }
+#stage .cell img[src*="hiG_"] { transform: scale(1.32) !important; z-index: 2; position: relative; }  /* breakout tiles carry margins for the parts outside the frame */
+#sjhead.hdr-p1b .c>img { display: none !important; }
+/* Header variants 2026-12-15 (Victor: three to compare):
+   p1b = concept 1 in its frame with its own backgrounds (busts overlap fixed),
+   p1c = concept 1 in a thin gold frame, backgrounds cut, the game scene shows through,
+   p3c = concept 3 group scene, background cut, no top frame (the side lines fade out at shoulder height), names down on the board frame. */
+#sjhead.hdr-p1c .c>img, #sjhead.hdr-p3c .c>img { display: none !important; }
+#sjhead.hdr-p1c, #sjhead.hdr-p3c { background: none !important; box-shadow: none !important; overflow: visible !important; }
+#sjhead.hdr-p1c { border: 2px solid rgba(242,197,92,.9); border-radius: 8px !important; height: 168px !important; }
+#sjhead.hdr-p1c::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; bottom: 30px; z-index: 0; pointer-events: none;
+  background: url(img/hdr_cut_1.webp) bottom center/100% auto no-repeat; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+#sjhead.hdr-p3c { height: 158px !important; margin-bottom: 0 !important; border-radius: 0 !important; }
+#sjhead.hdr-p3c::before { content: ""; position: absolute; left: 0; right: 0; top: -20px; bottom: 6px; z-index: 0; pointer-events: none;
+  background: url(img/hdr_scene_3c.webp) bottom center/100% auto no-repeat; filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); }
+#sjhead.hdr-p3c::after { content: ""; position: absolute; left: -2px; right: -2px; top: 42%; bottom: -4px; z-index: 0; pointer-events: none;
+  border-left: 2px solid rgba(242,197,92,.9); border-right: 2px solid rgba(242,197,92,.9);
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent); mask-image: linear-gradient(to top, #000 55%, transparent); }
+#sjhead.hdr-p3c .c { padding-bottom: 0 !important; }
+#sjhead.hdr-p3c .nm { transform: translateY(12px); }
+#sjhead.hdr-p3c .gems { margin-bottom: 0 !important; }
+/* crystals easier to read: bigger, a dark halo for the empty ones, the filled ones glow in the hero colour */
+#sjhead[class*=hdr-p] .gm { width: 24px !important; height: 24px !important; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.7)) !important; }
+#sjhead[class*=hdr-p] .gm:not([src*=empty]) { filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 2px rgba(0,0,0,.8)) brightness(1.15) !important; }
+#sjhead[class*=hdr-p] .gems { gap: 3px !important; }
+#sjhead.hdr-p3c .nm { transform: none !important; }
+#sjhead.hdr-p3c { margin-bottom: 1px !important; }
+#stage .cell img[src*="hiH_"] { transform: scale(1.4) !important; z-index: 3; position: relative; }  /* tile = 70% of the image -> the frame fills the cell, breakouts spill over */
+#stage .cell img[src*="hiH_"] { transform: scale(1.55) !important; }
+/* Header v27 (Victor 2026-12-15): p3c = group scene, no fade, docked on the board, names on the frame line, smaller crystals;
+   p1d = the four busts cut out, no top frame (the side lines end at the shoulders), vertical dividers, docked, names on the frame line. */
+#sjnames { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 8; pointer-events: none; }
+#sjnames .nm2 { position: absolute; transform: translate(-50%, -50%); width: 104px; height: 26px; display: flex; align-items: center; justify-content: center;
+  background: url(img/gem2_plate.webp) center/100% 100% no-repeat; color: #ffe7a1; font: 800 11px/1 var(--f-title, serif); letter-spacing: .12em;
+  text-shadow: 0 1px 2px #000; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+#stage.port #sjnames .nm2 { width: 84px; height: 22px; font-size: 9px; }
+#sjhead.hdr-p3c .nm, #sjhead.hdr-p1d .nm { display: none !important; }
+#sjhead.hdr-p3c, #sjhead.hdr-p1d { margin-bottom: 0 !important; }
+#sjhead.hdr-p3c .c, #sjhead.hdr-p1d .c { padding-bottom: 17px !important; }
+#sjhead.hdr-p3c::before { background-image: url(img/hdr_scene_3n.webp) !important; bottom: 0 !important; }
+#sjhead.hdr-p3c::after { bottom: 0 !important; }
+#sjhead.hdr-p3c .gm, #sjhead.hdr-p1d .gm { width: 17px !important; height: 17px !important; }
+#sjhead.hdr-p3c .gems, #sjhead.hdr-p1d .gems { gap: 2px !important; }
+#sjhead.hdr-p1d .c>img { display: none !important; }
+#sjhead.hdr-p1d { background: none !important; box-shadow: none !important; overflow: visible !important; border-radius: 0 !important; height: 138px !important; }
+#stage.port #sjhead.hdr-p1d { height: 150px !important; }
+#sjhead.hdr-p1d::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: 0; z-index: 0; pointer-events: none;
+  background: url(img/hdr_cut_1n.webp) bottom center/100% auto no-repeat; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+#sjhead.hdr-p1d::after { content: ""; position: absolute; left: -2px; right: -2px; top: 40%; bottom: 0; z-index: 0; pointer-events: none;
+  border-left: 2px solid rgba(242,197,92,.9); border-right: 2px solid rgba(242,197,92,.9);
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent); mask-image: linear-gradient(to top, #000 55%, transparent); }
+#sjhead.hdr-p1d .c+.c::before { display: block !important; content: ""; position: absolute; left: -1px; top: 40%; bottom: 0; width: 2px; z-index: 1;
+  background: linear-gradient(to top, rgba(242,197,92,.9) 55%, transparent) !important; }
+/* Board air (Victor 2026-12-15): lows a bit smaller, high tiles ~86 px in the 108 px cell so nothing touches the board frame (it covers ~6 px of
+   the outer cells) or the column dividers; breakouts go up only and stay clear of the symbol above. */
+#stage .cell img[src*="/l_"], #stage .cell img[src^="l_"] { transform: scale(.88) !important; }
+#stage .cell img[src*="hiH_"], #stage .cell img[src*="hiJ_"] { transform: scale(1.32) !important; z-index: 3; position: relative; }
+#sjnames .nm2 { transform: translate(-50%, -100%) !important; }  /* overlaps only the upper half of the frame line (Victor) */
+#sjhead.hdr-p3c .c, #sjhead.hdr-p1d .c { padding-bottom: 27px !important; }
+#stage.port #sjhead.hdr-p3c .c, #stage.port #sjhead.hdr-p1d .c { padding-bottom: 23px !important; }
+/* Header 2 (p1d) per column (Victor 2026-12-15: equal spacing between the dividers, each hero cut cleanly): every bust sits in its own
+   column, contained, soft side edges so no hard niche edge shows next to a divider. */
+#sjhead.hdr-p1d::before { display: none !important; }
+#sjhead.hdr-p1d .c::after { display: block !important; content: ""; position: absolute; left: 6px; right: 6px; top: -14px; bottom: 0; z-index: 0; opacity: 1 !important;
+  border-radius: 0 !important; background: var(--hb) bottom center/contain no-repeat !important; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+#sjhead.hdr-p1d .c:nth-child(1) { --hb: url(img/hdr2_c0.webp); } #sjhead.hdr-p1d .c:nth-child(2) { --hb: url(img/hdr2_c1.webp); }
+#sjhead.hdr-p1d .c:nth-child(3) { --hb: url(img/hdr2_c2.webp); } #sjhead.hdr-p1d .c:nth-child(4) { --hb: url(img/hdr2_c3.webp); }
+#sjhead.hdr-p1d .gems { z-index: 2; }
+/* lows another -5% (Victor: the onyx draws the eye) */
+#stage .cell img[src*="/l_"], #stage .cell img[src^="l_"] { transform: scale(.836) !important; }
+/* logo centred between the screen edge and the board (left zone 0..465 px) */
+#stage:not(.port) #logo { left: 217px; }
+/* Main screen left zone with the brazier (Victor 2026-12-15): logo and buttons centred between the screen edge and the board, the buttons
+   above the fire (the flames start at ~445 px on the 1600x900 desktop stage) */
+#stage:not(.port) #logo { left: 222px; top: 6px; width: 300px; }
+#stage:not(.port) #buy { left: 90px; top: 264px; }
+#stage:not(.port) #boost { left: 90px; top: 364px; }
+#stage#stage:not(.port):not(.bonus) #logo { left: 232px !important; top: 44px !important; width: 300px !important; }
+#stage#stage:not(.port):not(.bonus) #buy { left: 102px !important; top: 262px !important; }
+#stage#stage:not(.port):not(.bonus) #boost { left: 102px !important; top: 364px !important; }
+#sjhead.hdr-p1d .c::after { height: auto !important; width: auto !important; }
+#stage .cell img[src*="hiK_"] { transform: scale(1.32) !important; z-index: 3; position: relative; }
+/* (Victor 2026-12-16) logo and buttons between the left column and the board (zone ~120..465 px, centre 292), a little lower, above the altar fire */
+#stage#stage:not(.port):not(.bonus) #logo { left: 292px !important; top: 72px !important; width: 300px !important; }
+#stage#stage:not(.port):not(.bonus) #buy { left: 163px !important; top: 292px !important; }
+#stage#stage:not(.port):not(.bonus) #boost { left: 163px !important; top: 394px !important; }
+/* v30 high symbols: the image IS the outer plate; the plate nearly touches the column lines (~100 of 106 px); on the phone the board is
+   stretched ~6.7% vertically, so the vertical scale is corrected the same way as the lows */
+#stage .cell img[src*="hiM_"] { transform: scale(1.075) !important; z-index: 3; position: relative; }
+#stage.port .cell img[src*="hiM_"] { transform: scale(1.085, 1.017) !important; }
+#stage.port .cell img[src*="hiK_"], #stage.port .cell img[src*="hiJ_"], #stage.port .cell img[src*="hiH_"] { transform: scale(1.32, 1.237) !important; }
+/* v31 symbols: the gold frame is the symbol's edge (no bronze plate); same sizing as v30 */
+#stage .cell img[src*="hiN_"] { transform: scale(1.075) !important; z-index: 3; position: relative; }
+#stage.port .cell img[src*="hiN_"] { transform: scale(1.085, 1.017) !important; }
+/* desktop main screen (Victor 2026-12-16): the reel block 5% smaller so it lines up with the heroes above; the header keeps its size,
+   its side lines move in onto the board frame */
+/* phone grid square again (Victor 2026-12-16: "сетку квадратную выстроить, чтобы она прям четко стыковалась"): the board is no longer
+   stretched vertically (1.36 -> 1.276), so every cell is square and the square tiles and stones get equal gaps both ways; the per-axis
+   corrections go back to uniform */
+#stage.port #frame { transform: scale(1.276) !important; }
+#stage.port #sjhead { transform: none !important; }
+#stage.port.sjlanes .cell img[src*="img/l_"] { transform: scale(.957) !important; }
+#stage.port.sjlanes .cell img[src*="img/x_"], #stage.port.sjlanes .cell img[src*="img/s_"] { transform: scale(var(--tile, 1.23)) !important; }
+#stage.port .cell img[src*="hiN_"], #stage.port .cell img[src*="hiM_"] { transform: scale(1.085) !important; }
+#stage.port .cell img[src*="hiK_"], #stage.port .cell img[src*="hiJ_"], #stage.port .cell img[src*="hiH_"] { transform: scale(1.32) !important; }
+#stage.port #buy, #stage.port #boost { margin-top: 0 !important; }
+/* Grid pass (Victor 2026-12-16): the header spans the board frame's OUTER width (the frame overlay sticks out 15 px on desktop, 11.4 local px
+   on the phone), its side lines sit on the frame's outer edge; the phone crystals clear the name plates; stones another -5% */
+#stage:not(.port) #sjhead.hdr-p3c::before { left: -13px !important; right: -13px !important; }
+#stage:not(.port) #sjhead.hdr-p3c::after { left: -15px !important; right: -15px !important; border-width: 0 3px !important; }
+#stage.port #sjhead.hdr-p3c::before { left: -10px !important; right: -10px !important; }
+#stage.port #sjhead.hdr-p3c::after { left: -11.4px !important; right: -11.4px !important; border-width: 0 3px !important; }
+#stage.port #sjhead.hdr-p3c .c { padding-bottom: 31px !important; }
+#stage .cell img[src*="/l_"], #stage .cell img[src^="l_"] { transform: scale(.794) !important; }
+#stage.port.sjlanes .cell img[src*="img/l_"] { transform: scale(.909) !important; }
+/* logo and buttons centred between the pillar (right edge ~94 px) and the board frame (458.6 px): centre 276 px */
+#stage#stage:not(.port):not(.bonus) #logo { left: 276px !important; }
+#stage#stage:not(.port):not(.bonus) #buy, #stage#stage:not(.port):not(.bonus) #boost { left: 147px !important; }
+/* v32 symbols: the image is the gold frame's outer edge; ~100 of the 106 px column on desktop, the column width on the phone */
+#stage .cell img[src*="hiP_"] { transform: scale(1.075) !important; z-index: 3; position: relative; }
+#stage.port .cell img[src*="hiP_"] { transform: scale(1.11) !important; }
+/* Grid pass 2 (Victor 2026-12-16): the header and its side lines end exactly at the board frame's VISIBLE outer edge (10 local px outside
+   #frame at any size); desktop crystals clear the name plates; the phone board with its header 3% smaller for air at the sides */
+#sjhead.hdr-p3c::before { left: -9.5px !important; right: -9.5px !important; }
+#sjhead.hdr-p3c::after { left: -10px !important; right: -10px !important; border-width: 0 3px !important; }
+#stage:not(.port) #sjhead.hdr-p3c .c { padding-bottom: 33px !important; }
+#stage.port #frame { transform: scale(1.2377) !important; }
+/* logo and buttons a little lower (Victor 2026-12-16); the big altar fire glows under BOOST */
+#stage#stage:not(.port):not(.bonus) #logo { top: 95px !important; }
+#stage#stage:not(.port):not(.bonus) #buy { top: 315px !important; }
+#stage#stage:not(.port):not(.bonus) #boost { top: 417px !important; }
+/* v35 symbols: square tiles with sharp corners, the image is the tile; the compass is the approved app_real2 scatter */
+#stage .cell img[src*="hiV_"] { transform: scale(1.075) !important; z-index: 3; position: relative; }
+#stage.port .cell img[src*="hiV_"] { transform: scale(1.11) !important; }
+#stage .cell img[src*="hiV_compass"] { transform: scale(1.12) !important; }
+/* header side lines exactly on the board frame's GOLD outer edge, measured on the screen (Victor 2026-12-16: the lines stuck out 7 px on
+   desktop and 3 px on the phone) */
+#stage:not(.port) #sjhead.hdr-p3c::after { left: -3px !important; right: -3.5px !important; }
+#stage:not(.port) #sjhead.hdr-p3c::before { left: -2.5px !important; right: -3px !important; }
+#stage.port #sjhead.hdr-p3c::after { left: -5px !important; right: -5px !important; }
+#stage.port #sjhead.hdr-p3c::before { left: -4.5px !important; right: -4.5px !important; }
+#stage:not(.port) #sjhead.hdr-p3c::after { left: -7.5px !important; right: -8px !important; }
+#stage:not(.port) #sjhead.hdr-p3c::before { left: -7px !important; right: -7.5px !important; }
+/* lines out to the frame's dark OUTER rim, not its gold (Victor 2026-12-16: "на пару пикселей не доходит") */
+#stage:not(.port) #sjhead.hdr-p3c::after { left: -9.5px !important; right: -10px !important; }
+#stage:not(.port) #sjhead.hdr-p3c::before { left: -9px !important; right: -9.5px !important; }
+#stage.port #sjhead.hdr-p3c::after { left: -6.6px !important; right: -6.6px !important; }
+#stage.port #sjhead.hdr-p3c::before { left: -6px !important; right: -6px !important; }
+#stage:not(.port) #sjhead.hdr-p3c::after { right: -12.5px !important; }
+#stage:not(.port) #sjhead.hdr-p3c::before { right: -12px !important; }
+#stage.port #sjhead.hdr-p3c::after { left: -10.2px !important; right: -8.2px !important; }
+#stage.port #sjhead.hdr-p3c::before { left: -9.6px !important; right: -7.6px !important; }
+/* v41 high tiles (?hi=W): square tile with its own frame, fills the cell like hiV */
+#stage .cell img[src*="hiW_"] { transform: scale(1.075) !important; }
+#stage.port .cell img[src*="hiW_"] { transform: scale(1.11) !important; }
+/* v43 high tiles (?hi=X relics, ?hi=Y portraits with Penelope, ?hi=Z with Antinous): square tile with its own frame, fills the cell like hiW */
+#stage .cell img[src*="hiX_"], #stage .cell img[src*="hiY_"], #stage .cell img[src*="hiZ_"] { transform: scale(1.075) !important; }
+#stage.port .cell img[src*="hiX_"], #stage.port .cell img[src*="hiY_"], #stage.port .cell img[src*="hiZ_"] { transform: scale(1.11) !important; }
+/* v44 probes: ?hi=T full-bleed tile fills the cell like the framed sets; R, S, U are cut-outs at the normal high size */
+#stage .cell img[src*="hiT_"] { transform: scale(1.075) !important; }
+#stage.port .cell img[src*="hiT_"] { transform: scale(1.11) !important; }
+/* v45 high sets (?hi=S portraits, Q portraits with Antinous, U relics): the plate is 90% of its 360 canvas, scaled so it nearly meets the lane lines like hiW */
+#stage .cell img[src*="hiS_"], #stage .cell img[src*="hiQ_"], #stage .cell img[src*="hiU_"] { transform: scale(1.19) !important; }
+#stage.port .cell img[src*="hiS_"], #stage.port .cell img[src*="hiQ_"], #stage.port .cell img[src*="hiU_"] { transform: scale(1.23) !important; }
+/* v46 high sets (?hi=O portraits, ?hi=I relics): the sharp square frame is 90% of the 360 canvas, parts over the frame may use the margin */
+#stage .cell img[src*="hiO_"], #stage .cell img[src*="hiI_"] { transform: scale(1.19) !important; z-index: 2; position: relative; }
+#stage.port .cell img[src*="hiO_"], #stage.port .cell img[src*="hiI_"] { transform: scale(1.23) !important; }
+/* v47 packs (?hi=5 metal frames in the hero colour, ?hi=6 coloured stone frames; gold only on the compass): full tiles + a glow in the hero colour */
+#stage .cell img[src*="hi5_"], #stage .cell img[src*="hi6_"] { transform: scale(1.075) !important; }
+#stage.port .cell img[src*="hi5_"], #stage.port .cell img[src*="hi6_"] { transform: scale(1.11) !important; }
+#stage .cell img[src*="hi5_cyclops"], #stage .cell img[src*="hi6_cyclops"] { filter: drop-shadow(0 0 5px rgba(255,140,40,.9)); }
+#stage .cell img[src*="hi5_siren"], #stage .cell img[src*="hi6_siren"] { filter: drop-shadow(0 0 5px rgba(190,90,255,.9)); }
+#stage .cell img[src*="hi5_scylla"], #stage .cell img[src*="hi6_scylla"] { filter: drop-shadow(0 0 5px rgba(60,230,120,.9)); }
+#stage .cell img[src*="hi5_penelope"], #stage .cell img[src*="hi6_penelope"] { filter: drop-shadow(0 0 5px rgba(70,140,255,.9)); }
+#stage .cell img[src*="hi5_compass"], #stage .cell img[src*="hi6_compass"] { filter: drop-shadow(0 0 5px rgba(255,200,80,.9)); }
+/* v48 packs in the game palette (?hi=7 own muted metal frames, ?hi=8 one bronze frame): full tiles, a soft warm glow */
+#stage .cell img[src*="hi7_"], #stage .cell img[src*="hi8_"] { transform: scale(1.075) !important; filter: drop-shadow(0 0 4px rgba(255,190,120,.55)); }
+#stage.port .cell img[src*="hi7_"], #stage.port .cell img[src*="hi8_"] { transform: scale(1.11) !important; }
+/* v49 (?hi=9 smooth glow backdrop, ?hi=L glow with soft rays): full tiles, a soft warm glow */
+#stage .cell img[src*="hi9_"], #stage .cell img[src*="hiL_"] { transform: scale(1.075) !important; filter: drop-shadow(0 0 4px rgba(255,190,120,.55)); }
+#stage.port .cell img[src*="hi9_"], #stage.port .cell img[src*="hiL_"] { transform: scale(1.11) !important; }
+/* v50 (?hi=F): set R rebuilt from its three layers (plate, hero, frame top), new compass N; full tiles, soft warm glow */
+#stage .cell img[src*="hiF_"] { transform: scale(1.075) !important; filter: drop-shadow(0 0 4px rgba(255,190,120,.55)); }
+#stage.port .cell img[src*="hiF_"] { transform: scale(1.11) !important; }
+/* Victor 2026-12-16: try without the glow. ?hi=F (compass N) and ?hi=E (same set, compass T): full tiles, no glow */
+#stage .cell img[src*="hiF_"], #stage .cell img[src*="hiE_"] { transform: scale(1.075) !important; filter: none !important; }
+#stage.port .cell img[src*="hiF_"], #stage.port .cell img[src*="hiE_"] { transform: scale(1.11) !important; }
+
+/* ---------- portrait, phone in a browser (aspect 1:2 and lower), by the Gio Pika screen (Victor 2026-12-17: «по размерам, масштабу…
+   и расположению элементов… это ориентир»; then «центральную… чуть-чуть вернуть… огонь… убрать… спин… такой же, как у Геопики…
+   автоплей и… молнии… громкость и шестеренку… как у нас было… Balance, Total Win, BET… такими же, как у Геопики»).
+   Measured on his phone screenshots (same device and browser, stage 900 x ~1620) by the visible art, not the boxes: our buttons and
+   plaques carry transparent margins, so their boxes are larger than Gio's to show the same visible size. */
+@media (min-aspect-ratio: 1/2) {
+  #stage.port #logo { top: calc(50% - 781px) !important; width: 270px !important; }
+  #stage.port #frame { top: calc(50% - 378px) !important; transform: scale(1.19) !important; }
+  #stage.port #buy, #stage.port #boost { top: calc(72.3% - 44px) !important; width: 264px !important; height: 88px !important; }
+  #stage.port #buy { left: 58px !important; } #stage.port #boost { left: 578px !important; }
+  #stage.port #spin { left: 351px !important; top: calc(78.3% - 99px) !important; width: 198px !important; height: 198px !important; }
+  #stage.port #auto, #stage.port.bonus #auto { left: 222px !important; top: calc(80.7% - 57px) !important; width: 114px !important; height: 114px !important; }
+  #stage.port #turbo, #stage.port.bonus #turbo { left: 563px !important; top: calc(80.7% - 57px) !important; width: 114px !important; height: 114px !important; }
+  #stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(95% - 42.5px) !important; width: 276px !important; height: 85px !important; }
+  /* the fight (Victor 2026-12-17: «персонажи… вниз слишком»): no BUY/BOOST in the fight, so the board goes lower and the fighters get the zone above it */
+  #stage.port.bonus #frame { top: calc(50% - 250px) !important; }
+  #stage.port #hhp, #stage.port #hpwrap { top: calc(50% - 300px) !important; }
+  #stage.port #fsBadge { top: calc(50% + 540px) !important; }
+  #stage.port.bonus #spin { top: calc(84% - 99px) !important; }   /* the free-spins disc goes down with the board, never under it */
+  #stage.port #multBadge { top: calc(50% - 330px) !important; }
+  #stage.port #sBal { left: 15px !important; } #stage.port #sWin { left: 312px !important; } #stage.port #sBet { left: 608px !important; }
+  #stage.port .stat small { font-size: 21px !important; }
+  #stage.port .stat b { font-size: 33px !important; }
+}
+/* phone: no brazier peeking in at the left edge (Victor 2026-12-17: «слева торчит… огонь, костер… убрать с мобильной»): the v16 square
+   plate is the same picture with the amphora instead, and the amphora stays outside the phone's crop */
+#stage.port:not(.bonus) #bgSea { background-image: url(img/bg_sq_base_v16.webp) !important; }
+/* money plaques at Gio Pika's size on every phone (Victor 2026-12-17: «Balance, Total Win, BET… такими же, как у Геопики») */
+#stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(95.5% - 42.5px) !important; width: 276px !important; height: 85px !important; }
+#stage.port #sBal { left: 15px !important; } #stage.port #sWin { left: 312px !important; } #stage.port #sBet { left: 608px !important; }
+#stage.port .stat small { font-size: 21px !important; }
+#stage.port .stat b { font-size: 33px !important; }
+@media (min-aspect-ratio: 1/2) { #stage.port #sBal, #stage.port #sWin, #stage.port #sBet { top: calc(95% - 42.5px) !important; } }

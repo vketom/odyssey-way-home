@@ -1,0 +1,2 @@
+/* VK-001 (A) / AN-007: portrait without the permanent hero (static or video); landscape and desktop unchanged */
+#stage.port:not(.bonus) #hero, #stage.port:not(.bonus) #heroClip, #stage.port:not(.bonus) #heroSh { display: none !important; }

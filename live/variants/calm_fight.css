@@ -1,0 +1,7 @@
+/* AN-006: calmer centre. The board panel becomes more opaque so the sea does not show through the symbols; floating motes off. */
+#frame { background: linear-gradient(180deg, rgba(10,7,24,.95), rgba(14,8,26,.97)) !important; }
+#motes { display: none !important; }
+/* QA-001: portrait fight, the Cyclops' club crossed over Odysseus. Fighters 6 % smaller and 40-60 px further apart;
+   feet stay on the same line (top moves by the height change). Clips follow the sprites (placeClip). */
+#stage.port #boss { left: calc(490px - var(--ex,0px)*.09) !important; top: calc(1172px + var(--ex,0px)*.33) !important; height: calc(900px + var(--ex,0px)*.35) !important; }
+#stage.port.bonus #hero { left: calc(-214px - var(--ex,0px)*.09) !important; top: calc(1228px + var(--ex,0px)*.33) !important; height: calc(900px + var(--ex,0px)*.35) !important; }

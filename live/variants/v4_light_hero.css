@@ -1,0 +1,2 @@
+/* Concept v4 objects, B04 desktop "light hero": Odysseus 14% smaller and pushed to the edge, so the board leads; map unchanged. */
+#stage:not(.port):not(.bonus) #hero, #stage:not(.port):not(.bonus) #heroClip { scale: .86; translate: -36px 0; transform-origin: 30% 100% !important; }

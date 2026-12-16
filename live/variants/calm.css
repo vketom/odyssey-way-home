@@ -1,0 +1,3 @@
+/* AN-006: calmer centre. The board panel becomes more opaque so the sea does not show through the symbols; floating motes off. */
+#frame { background: linear-gradient(180deg, rgba(10,7,24,.95), rgba(14,8,26,.97)) !important; }
+#motes { display: none !important; }

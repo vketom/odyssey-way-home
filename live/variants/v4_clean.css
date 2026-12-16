@@ -1,0 +1,4 @@
+/* Concept v4 emblems, B04 desktop "clean": no permanent hero, the linear map gives way to four compact indicators at the top (v4_indicators.js).
+   Proposal only: the count of heroes/bonuses and how progress accrues are not GDD (AN-008, AN-020, AN-021). */
+#stage:not(.bonus) #hero, #stage:not(.bonus) #heroClip, #stage:not(.bonus) #heroSh { display: none !important; }
+#stage:not(.bonus) #map { display: none !important; }
