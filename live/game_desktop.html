@@ -2189,6 +2189,8 @@ img.coin { content: url(img/fx_coin.webp); }
     .sjfx.full{-webkit-mask:none;mask:none}
     .sjfx.hole{-webkit-mask:radial-gradient(closest-side,transparent 20%,#000 36%,#000 80%,transparent);mask:radial-gradient(closest-side,transparent 20%,#000 36%,#000 80%,transparent)}
     @keyframes sjfxp{from{background-position:0 0}to{background-position:calc(var(--w) * -16) 0}}
+    .sjfx.g6{background-size:600% 600%;animation:sjfxg6 var(--d) steps(1,end) forwards}
+    @keyframes sjfxg6{${Array.from({ length: 37 }, (_, i) => `${(i * 100 / 36).toFixed(3)}%{background-position:${(Math.min(i, 35) % 6) * 20}% ${Math.floor(Math.min(i, 35) / 6) * 20}%}`).join('')}}
     .sjfx.g4{background-size:400% 400%;animation:sjfxg4 var(--d) steps(1,end) forwards}
     @keyframes sjfxg4{${Array.from({ length: 17 }, (_, i) => `${(i * 100 / 16).toFixed(3)}%{background-position:${(Math.min(i, 15) % 4) * 100 / 3}% ${Math.floor(Math.min(i, 15) / 4) * 100 / 3}%}`).join('')}}
     .sjfx.r2{background-size:calc(var(--w) * 8) calc(var(--w) * 2);animation:sjfxr2 var(--d) steps(1,end) forwards}
@@ -2396,7 +2398,8 @@ img.coin { content: url(img/fx_coin.webp); }
     if (CLIPC) setTimeout(() => { const v = document.createElement('video'); v.src = `img/bw/coins_sw_${port ? 'port' : 'land'}.mp4`; v.muted = true; v.playsInline = true;
       Object.assign(v.style, { position: 'absolute', left: 0, top: 0, width: W + 'px', height: H + 'px', objectFit: 'cover', mixBlendMode: 'screen', zIndex: 82, pointerEvents: 'none' });
       stage().append(v); v.play().catch(() => {}); gsap.to(v, { opacity: 0, duration: .35, delay: 2.05, onComplete: () => v.remove() }); }, 550);
-    const coinsFx = () => { if (CLIPC) return; if (root.classList.contains('fin') && (coinsFx.n = (coinsFx.n || 0) + 1) % 2) return; if (LITE && (coinsFx.k = (coinsFx.k || 0) + 1) % 2 === 0) return; if (window.sjCoinSprite && window.sjCoinBurst) { window.sjCoinBurst(root, root.querySelector('.box'), cx, cy, LITE ? 8 : 13, size * .32, Math.hypot(W, H) / 2, .3, 0, .85); return; }   /* behind the medallion and the title */ const RN = window.SJRAIN || { name: 'coinrain3', cls: 'r2' }, big = Math.max(W, H), d = fx(RN.name, cx + (Math.random() - .5) * size * .1, cy + (Math.random() - .5) * size * .1, big * (1.05 + Math.random() * .2), 1.25, stage(), 82);
+    const SPR = () => !!window.sjCoinSprite;
+    const coinsFx = () => { if (CLIPC) return; if (SPR() && root.classList.contains('fin') && (coinsFx.n = (coinsFx.n || 0) + 1) % 2) return; /* 'fin' is on for the sw clip too: it halved the two sheet waves to one */ if (LITE && (coinsFx.k = (coinsFx.k || 0) + 1) % 2 === 0) return; if (window.sjCoinSprite && window.sjCoinBurst) { window.sjCoinBurst(root, root.querySelector('.box'), cx, cy, LITE ? 8 : 13, size * .32, Math.hypot(W, H) / 2, .3, 0, .85); return; }   /* behind the medallion and the title */ const RN = window.SJRAIN || { name: 'coinrain3', cls: 'r2' }, big = Math.max(W, H), d = fx(RN.name, cx + (Math.random() - .5) * size * .1, cy + (Math.random() - .5) * size * .1, big * (1.05 + Math.random() * .2), 1.25, stage(), 82);
       d.classList.add('hole', RN.cls); /* v109 x2 sheet: 4x4 */ if (Math.random() < .5) d.style.transform = 'translate(-50%,-50%) scaleX(-1)'; };   // keep the centring (it was lost: waves drifted to the lower right)
     gsap.timeline({ onComplete: () => { clearInterval(glints); clearInterval(shines); stage().classList.remove('sjswon'); root.style.display = 'none'; const v = document.getElementById('sjswv'), bk = document.getElementById('sjswb'); if (bk) bk.style.display = 'none'; num.style.display = 'none'; if (v) { v.style.display = 'none'; try { v.pause(); } catch (e) {} } res(); } })
       .fromTo(q('.dim'), { opacity: 0 }, { opacity: 1, duration: .3 }, 0)
@@ -2405,11 +2408,11 @@ img.coin { content: url(img/fx_coin.webp); }
       .fromTo(q('.emblem'), { scale: .2, opacity: 0 }, { scale: 1, opacity: 1, duration: .55, ease: 'back.out(1.7)' }, .15)
       .fromTo('#sjswb', { scale: .2, opacity: 0 }, { scale: 1, opacity: 1, duration: .55, ease: 'back.out(1.7)' }, .15)
       .fromTo(q('.title'), { y: -size * .35, scale: 1.7, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.2)' }, .45)
-      .add(() => { flash(.35, .4); coinsFx(); }, .6)
+      .add(() => { coinsFx(); }, .6)   // was flash(...) first: no flash() in this scope, the throw ate the first coin wave
       .fromTo(q('.coins'), { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'power2.out' }, .7)
       .fromTo(num, { scale: .5, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, .75)
       .add(() => countTo(num, 0, total, 2.4), .8)
-      .add(coinsFx, 1.0).add(coinsFx, 1.45).add(coinsFx, 1.9).add(coinsFx, 2.35).add(coinsFx, 2.8)   // the last wave ends with the scene (later ones flew over the game)
+      .add(() => SPR() && coinsFx(), 1.0).add(() => SPR() && coinsFx(), 1.45).add(coinsFx, 1.9).add(() => SPR() && coinsFx(), 2.35).add(() => SPR() && coinsFx(), 2.8)   /* the v120 sheet is dense: two waves (.6, 1.9) */   // the last wave ends with the scene (later ones flew over the game)
       .to(q('.title'), { scale: 1.06, duration: .18, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 3.3)
       .to(root, { opacity: 0, duration: .45 }, 4.6).to(['#sjswv', '#sjswb', '#sjswn'], { opacity: 0, duration: .45 }, 4.6)
       .set(root, { opacity: 1 }, 5.1);
@@ -3008,7 +3011,8 @@ img.coin { content: url(img/fx_coin.webp); }
   // #sjbw must not be its own stacking context or the screen blend sees nothing under it and the clip's black covers the game: the layer has
   // no z-index of its own, its children sit at 70 on the stage; fading is done on the children (opacity on the layer would isolate it again)
   { const c = document.createElement('style'); c.textContent = '#sjbw{z-index:auto!important}#sjbw>*{z-index:70!important}#sjbw .cv{object-fit:cover;mix-blend-mode:screen;pointer-events:none}'; document.head.append(c); }
-  const RAIN = { name: LITE ? 'coinrain4m' : 'coinrain4', cls: 'g4' }; window.SJRAIN = RAIN;   // v109 x2, 4x4 (Victor: «разлет… который мне нравится»)
+  const RAIN = { name: LITE ? 'coinrain5m' : 'coinrain5', cls: 'g6' };   // v120: the same burst re-made smooth (Wan between the v109 frames), 36 frames; was coinrain4 (v109 x2, 16 frames)
+  void 0; window.SJRAIN = RAIN; { const im = new Image(); im.src = `img/fx/seq_${RAIN.name}.webp`; im.decode && im.decode().catch(() => {}); window.SJRAINIMG = im; }   /* preload: the first Super Win wave was blank while the sheet loaded */   // v109 x2, 4x4 (Victor: «разлет… который мне нравится»)
   // Victor 2026-12-17: the liked look (the v109 coin rain) goes to the beta; the sprite burst stays in work behind ?coins=sprite
   const SPRITE = /[?&]coins=sprite/.test(location.search); window.sjCoinSprite = SPRITE;   // v109: the same coin rain generated at 512 px per frame (8x2 sheet), sharp
   const cvid = {};
@@ -3094,7 +3098,7 @@ img.coin { content: url(img/fx_coin.webp); }
       // the burst
       .set([vase, crack], { opacity: 0 }, B).to(glow, { scale: 2.4, opacity: 0, duration: .6, ease: 'power2.out' }, B)
       .fromTo(flash, { opacity: 1 }, { opacity: 0, duration: .55, ease: 'power2.out', immediateRender: false }, B)
-      .add(() => { try { SND.play('coins', 1); SND.play('win', .9); } catch (e) {} coins(0); }, B).add(() => coins(1), B + .4).add(() => { if (!LITE) coins(2); }, B + .85)
+      .add(() => { try { SND.play('coins', 1); SND.play('win', .9); } catch (e) {} coins(0); }, B).add(() => { if (!SPRITE) return; coins(1); }, B + .4).add(() => { if (!LITE && SPRITE) coins(2); }, B + .85)
       .fromTo(rays, { scale: .4, opacity: 0, rotation: 0 }, { scale: 1, opacity: .85, rotation: 40, duration: 2.6, ease: 'power1.out' }, B)
       .fromTo(title, { scale: 1.9, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, ease: 'back.out(2)' }, B + .08)
       .fromTo(amt, { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, ease: 'back.out(2)' }, B + .08)
