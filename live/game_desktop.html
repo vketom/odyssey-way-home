@@ -1995,6 +1995,31 @@ img.coin { content: url(img/fx_coin.webp); }
       // until the videos run the static banners and branches stay; they go when the first frame of every clip is on screen
       let ready = 0; d.querySelectorAll('video.bgl').forEach(v => v.addEventListener('playing', () => { if (++ready === 3) d.classList.add('live'); }, { once: true }));
       s.textContent += ' #sjbgd.live .ban,#sjbgd.live .br{display:none} #sjbgd video.bgl{opacity:0} #sjbgd.live video.bgl{opacity:1}';
+    } else {  // Victor 2026-12-17: «огонь не работает на десктопе»: only the live fire over the plate without fire; banners and branches stay static.
+      // HEVC alpha drew a haze / rectangle round the flame in Safari, so the fire is one H.264 clip, colour on top and alpha below, joined on a
+      // WebGL canvas (straight alpha: WebKit composited a premultiplied canvas with dark edges) the same way in every browser. Until its first frame is drawn the plate with the painted fire stays.
+      s.textContent += ' #stage:not(.port) #bgSea:has(#sjbgd.fire){background-image:url(img/bg_d_live.webp)!important}'
+        + ' #sjbgd canvas.bgf{position:absolute;pointer-events:none;opacity:0} #sjbgd.fire canvas.bgf{opacity:1}'
+        + ' #sjbgd video.bgfv{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}';
+      d.insertAdjacentHTML('beforeend', '<canvas class="bgf" width="1104" height="832" style="left:0.0%;top:37.037%;width:41.0714%;height:55.0265%"></canvas><video class="bgfv" muted loop playsinline preload="auto"></video>');
+      const cv = d.querySelector('canvas.bgf'), v = d.querySelector('video.bgfv'), gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true });
+      const stg = document.getElementById('stage');   // the phone never shows #sjbgd: no clip there (the phone already runs warm)
+      if (gl && !(stg && stg.classList.contains('port'))) {
+        const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}'));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=clamp((texture2D(t,vec2(u.x,.5+u.y*.5)).r-.07)/.88,0.,1.);gl_FragColor=vec4(c,a);}'));
+        gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        let shown = false; const draw = () => { if (v.readyState >= 2 && !v.paused) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
+            gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            if (!shown) { shown = true; d.classList.add('fire'); } }
+          v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw); };
+        v.muted = true; v.src = 'img/bgl3_fire_stack.mp4'; v.addEventListener('playing', draw, { once: true });
+        const go = () => v.play().catch(() => {}); go(); addEventListener('pointerdown', go, { once: true });
+      }
     }
     bg.appendChild(d); }, 150);
 })();
