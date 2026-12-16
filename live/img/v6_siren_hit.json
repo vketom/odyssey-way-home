@@ -1,0 +1,22 @@
+{
+ "name": "hit",
+ "hero": "siren",
+ "fps": 24,
+ "frames": 119,
+ "size": [
+  1716,
+  1216
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  959.0,
+  1187.0
+ ],
+ "master_scale_in_frame": 0.38469,
+ "masterH": 2992.0,
+ "mb": {
+  "av1": 2.13,
+  "hevc": 3.22,
+  "h264": 3.46
+ }
+}

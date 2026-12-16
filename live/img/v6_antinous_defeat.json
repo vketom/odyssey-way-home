@@ -1,0 +1,22 @@
+{
+ "name": "defeat",
+ "hero": "antinous",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  1050,
+  1248
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  699.0,
+  1182.0
+ ],
+ "master_scale_in_frame": 0.37846,
+ "masterH": 3036.0,
+ "mb": {
+  "av1": 1.97,
+  "hevc": 2.98,
+  "h264": 2.85
+ }
+}

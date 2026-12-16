@@ -1,0 +1,22 @@
+{
+ "name": "hit",
+ "hero": "antinous",
+ "fps": 24,
+ "frames": 119,
+ "size": [
+  1050,
+  1210
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  527.0,
+  1192.0
+ ],
+ "master_scale_in_frame": 0.37846,
+ "masterH": 3036.0,
+ "mb": {
+  "av1": 1.61,
+  "hevc": 2.53,
+  "h264": 2.56
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "name": "defeat",
+ "hero": "scylla",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  1090,
+  1624
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  543.0,
+  1592.0
+ ],
+ "master_scale_in_frame": 0.38655,
+ "masterH": 2975.0,
+ "mb": {
+  "av1": 3.23,
+  "hevc": 4.78,
+  "h264": 4.35
+ }
+}

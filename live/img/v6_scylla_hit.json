@@ -1,0 +1,22 @@
+{
+ "name": "hit",
+ "hero": "scylla",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  1062,
+  1310
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  543.0,
+  1292.0
+ ],
+ "master_scale_in_frame": 0.38655,
+ "masterH": 2975.0,
+ "mb": {
+  "av1": 3.08,
+  "hevc": 4.53,
+  "h264": 4.39
+ }
+}

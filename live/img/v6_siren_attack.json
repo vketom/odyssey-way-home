@@ -1,0 +1,23 @@
+{
+ "name": "attack",
+ "hero": "siren",
+ "fps": 24,
+ "frames": 119,
+ "size": [
+  1920,
+  1740
+ ],
+ "pack": "half_w_alpha_wx2h",
+ "anchor_ground_px": [
+  959.0,
+  1723.0
+ ],
+ "master_scale_in_frame": 0.38469,
+ "masterH": 2992.0,
+ "mb": {
+  "av1": 1.31,
+  "hevc": 2.23,
+  "h264": 2.02
+ },
+ "impact_t": 2.55
+}

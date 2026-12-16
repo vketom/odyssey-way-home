@@ -1,0 +1,23 @@
+{
+ "name": "shoot",
+ "hero": "odysseus",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  1400,
+  1538
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  960.0,
+  1521.0
+ ],
+ "master_scale_in_frame": 0.79778,
+ "masterH": 1444.0,
+ "mb": {
+  "av1": 2.36,
+  "hevc": 3.87,
+  "h264": 3.55
+ },
+ "release_t": 3.3
+}

@@ -1,0 +1,22 @@
+{
+ "name": "defeat",
+ "hero": "siren",
+ "fps": 24,
+ "frames": 121,
+ "size": [
+  1698,
+  1198
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  823.0,
+  1176.0
+ ],
+ "master_scale_in_frame": 0.38469,
+ "masterH": 2992.0,
+ "mb": {
+  "av1": 2.08,
+  "hevc": 3.2,
+  "h264": 3.17
+ }
+}

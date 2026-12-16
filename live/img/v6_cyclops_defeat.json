@@ -1,0 +1,22 @@
+{
+ "name": "defeat",
+ "hero": "cyclops",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  2344,
+  1800
+ ],
+ "pack": "half_w_alpha_wx2h",
+ "anchor_ground_px": [
+  1170.0,
+  1699.0
+ ],
+ "master_scale_in_frame": 0.77951,
+ "masterH": 1474.0,
+ "mb": {
+  "av1": 1.51,
+  "hevc": 2.41,
+  "h264": 2.26
+ }
+}

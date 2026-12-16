@@ -1,0 +1,22 @@
+{
+ "name": "idle",
+ "hero": "siren",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  1216,
+  1188
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  626.5,
+  1171.0
+ ],
+ "master_scale_in_frame": 0.38469,
+ "masterH": 2992.0,
+ "mb": {
+  "av1": 1.39,
+  "hevc": 2.21,
+  "h264": 2.43
+ }
+}

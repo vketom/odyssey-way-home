@@ -1,0 +1,23 @@
+{
+ "name": "attack",
+ "hero": "scylla",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  1548,
+  1254
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  960.5,
+  1234.0
+ ],
+ "master_scale_in_frame": 0.38387,
+ "masterH": 2975.0,
+ "mb": {
+  "av1": 2.99,
+  "hevc": 4.18,
+  "h264": 4.49
+ },
+ "impact_t": 1.85
+}

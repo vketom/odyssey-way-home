@@ -1,0 +1,22 @@
+{
+ "name": "idle",
+ "hero": "scylla",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  894,
+  1220
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  446.5,
+  1203.0
+ ],
+ "master_scale_in_frame": 0.38655,
+ "masterH": 2975.0,
+ "mb": {
+  "av1": 2.24,
+  "hevc": 3.85,
+  "h264": 3.64
+ }
+}

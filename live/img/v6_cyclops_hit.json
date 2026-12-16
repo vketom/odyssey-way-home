@@ -1,0 +1,22 @@
+{
+ "name": "hit",
+ "hero": "cyclops",
+ "fps": 24,
+ "frames": 119,
+ "size": [
+  1588,
+  1538
+ ],
+ "pack": "half_w_alpha_wx2h",
+ "anchor_ground_px": [
+  959.5,
+  1520.0
+ ],
+ "master_scale_in_frame": 0.77951,
+ "masterH": 1474.0,
+ "mb": {
+  "av1": 1.4,
+  "hevc": 2.33,
+  "h264": 2.22
+ }
+}

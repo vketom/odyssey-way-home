@@ -1,0 +1,22 @@
+{
+ "name": "idle",
+ "hero": "cyclops",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  862,
+  1188
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  457.5,
+  1171.0
+ ],
+ "master_scale_in_frame": 0.77951,
+ "masterH": 1474.0,
+ "mb": {
+  "av1": 1.21,
+  "hevc": 2.46,
+  "h264": 2.44
+ }
+}

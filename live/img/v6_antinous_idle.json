@@ -1,0 +1,22 @@
+{
+ "name": "idle",
+ "hero": "antinous",
+ "fps": 24,
+ "frames": 120,
+ "size": [
+  802,
+  1194
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  398.5,
+  1177.0
+ ],
+ "master_scale_in_frame": 0.37846,
+ "masterH": 3036.0,
+ "mb": {
+  "av1": 1.26,
+  "hevc": 2.34,
+  "h264": 2.21
+ }
+}

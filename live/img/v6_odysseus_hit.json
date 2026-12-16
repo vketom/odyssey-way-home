@@ -1,0 +1,22 @@
+{
+ "name": "hit",
+ "hero": "odysseus",
+ "fps": 24,
+ "frames": 119,
+ "size": [
+  866,
+  1276
+ ],
+ "pack": "full_alpha_2wx2h",
+ "anchor_ground_px": [
+  500.0,
+  1259.0
+ ],
+ "master_scale_in_frame": 0.79709,
+ "masterH": 1444.0,
+ "mb": {
+  "av1": 1.77,
+  "hevc": 2.65,
+  "h264": 2.73
+ }
+}

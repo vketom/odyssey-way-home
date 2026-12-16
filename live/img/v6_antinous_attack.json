@@ -1,0 +1,23 @@
+{
+ "name": "attack",
+ "hero": "antinous",
+ "fps": 24,
+ "frames": 119,
+ "size": [
+  1660,
+  1446
+ ],
+ "pack": "half_w_alpha_wx2h",
+ "anchor_ground_px": [
+  959.0,
+  1420.0
+ ],
+ "master_scale_in_frame": 0.37846,
+ "masterH": 3036.0,
+ "mb": {
+  "av1": 1.39,
+  "hevc": 2.18,
+  "h264": 1.96
+ },
+ "impact_t": 1.95
+}
