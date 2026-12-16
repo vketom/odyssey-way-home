@@ -2889,6 +2889,11 @@ img.coin { content: url(img/fx_coin.webp); }
   let busy = false;
   const play = ov => {
     const box = ov.querySelector('.ovbox'); if (!box || busy) return; busy = true; setTimeout(() => busy = false, 1500);
+    // Victor 2026-12-17: on mobile one word fell onto a third line; the same rule, said shorter (two lines)
+    const ovp = box.querySelector('.ovp'), SHORT = [[/Polyphemus/, 'Every win is an arrow. Blind Polyphemus and every later win is doubled.'],
+      [/Siren/, 'Every win is an arrow. Silence the Siren and every later win is doubled.'], [/Scylla/, 'Every win is an arrow. Defeat Scylla and every later win is doubled.'],
+      [/Antinous/, 'Every win is an arrow. Defeat Antinous and every later win is doubled.']];
+    if (ovp) { const m = SHORT.find(([re]) => re.test(ovp.textContent)); if (m && ovp.textContent !== m[1]) ovp.textContent = m[1]; }
     ov.querySelectorAll('.btfx').forEach(x => x.remove()); gsap.set(box, { clearProps: 'transform' });
     const O = ov.getBoundingClientRect(), B = box.getBoundingClientRect(), k = O.width / ov.offsetWidth || 1;   // the stage may be scaled
     const bx = (B.left - O.left) / k, by = (B.top - O.top) / k, bw = B.width / k, bh = B.height / k, cx = bx + bw / 2, cy = by + bh * .13;
