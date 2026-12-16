@@ -2710,8 +2710,10 @@ img.coin { content: url(img/fx_coin.webp); }
   ['heroShoot', 'heroHit', 'heroWin', 'bossAttack', 'bossHit', 'bossBlind'].forEach(n => { const C = CLIPS[n] || (CLIPS[n] = {}); C.keep = true; C.cv = n.startsWith('hero') ? '#heroClip' : '#bossClip';
     if (C.v) { C.v.removeAttribute('src'); try { C.v.load(); } catch (e) {} } });  // the game must not load or play its own copies
   const tick = () => { requestAnimationFrame(tick); if (!inFight) return; const now = performance.now();
+    const fresh = !(tick.n = (tick.n || 0) + 1) || tick.n % 3 === 0;   // the sprite's opacity and filter read every third frame: a style read each frame cost the phone
     for (const f of [F.hero, F.boss]) {
-      const cs = getComputedStyle(f.sp), op = +cs.opacity, fi = cs.filter;
+      if (fresh || !f.cs) { const c = getComputedStyle(f.sp); f.cs = { opacity: c.opacity, filter: c.filter, zIndex: c.zIndex }; }
+      const cs = f.cs, op = +cs.opacity, fi = cs.filter;
       const tf = `translate(${gsap.getProperty(f.sp, 'x')}px,${gsap.getProperty(f.sp, 'y')}px)`;   // only the moves (entries, shakes, recoils), never the sprite's breathing scale
       placeStill(f);
       // the loop: when a copy comes to its end, the other copy (parked at frame 0) takes over on its first fresh frame
@@ -3206,6 +3208,29 @@ img.coin { content: url(img/fx_coin.webp); }
     if (!buy || !boost || typeof setBet !== 'function' || !boost.onclick) return; clearInterval(t);
     boostToggle = boost.onclick; buy.onclick = () => open('buy'); boost.onclick = () => open('boost');
     addEventListener('keydown', e => { if (e.key === 'Escape') close(); }); }, 200);
+})();
+
+// Phone diet (Victor 2026-12-17: «очень жестко греется… телефон… тормозит… должно быть все плавно… без… рывков, тормозов, фризов»).
+// Measured on the phone layout (CPU slowed 4x): idle took 85% of the CPU. Three living-background videos decoded behind the phone screen
+// where they are never shown, the main-screen Odysseus clip played though the phone layout has no Odysseus, and five idle animations
+// repainted every frame (filter and background-position: tile glow, header gem, button sweeps, BUY BONUS glow). On phones (#stage.lite):
+// the hidden videos stop, those loops go (the tiles keep their soft breathing scale, a transform the GPU does for free).
+(() => {
+  const st = () => document.getElementById('stage');
+  const s = document.createElement('style');
+  s.textContent = `#stage.lite .sjl img.p{animation:none!important;filter:none!important}
+    #stage.lite #sjhead .gm.last{animation:none!important}
+    #stage.lite #buy{animation:none!important}
+    #stage.lite #spin,#stage.lite #boost,#stage.lite #buy{animation-name:none!important}
+    #stage.lite #spin::after,#stage.lite #boost::after,#stage.lite #buy::after{animation:none!important;display:none!important}`;
+  document.head.append(s);
+  const hidden = () => { const S0 = st(); return !S0 || S0.classList.contains('port') || S0.classList.contains('bonus'); };
+  // the living background plays only where it is seen: the desktop main screen
+  setInterval(() => { const h = hidden(); document.querySelectorAll('#sjbgd video.bgl').forEach(v => { if (h && !v.paused) v.pause(); else if (!h && v.paused && v.getAttribute('src')) v.play().catch(() => {}); }); }, 700);
+  // the main-screen Odysseus clip: the phone layout has no Odysseus
+  const t = setInterval(() => { if (typeof window.playLoop !== 'function' || typeof stopLoop !== 'function') return; clearInterval(t);
+    const pl = window.playLoop; window.playLoop = (name, ...a) => { if (name === 'heroIdle' && st() && st().classList.contains('port')) return; return pl(name, ...a); };
+    setInterval(() => { const C = typeof CLIPS !== 'undefined' && CLIPS.heroIdle; if (C && C.loopOn && st() && st().classList.contains('port') && !(window.S && S.inBonus)) stopLoop('heroIdle'); }, 1000); }, 200);
 })();
 </script><script id="gae-composition">
 (function (C) {
