@@ -2514,11 +2514,13 @@ img.coin { content: url(img/fx_coin.webp); }
     passEnd = new Promise(e => { v.onended = () => { v.style.visibility = 'hidden'; setTimeout(() => { try { v.currentTime = 0; } catch (x) {} }, 250); e(); }; setTimeout(e, 3500); });
     const tick = () => { if (done) return; if (v.currentTime >= SWAP_T || v.ended) fin(); else requestAnimationFrame(tick); };
     const go = () => { v.style.visibility = 'visible'; v.play().then(tick).catch(fin); };
-    if (v.currentTime > .01) v.currentTime = 0; if (v.readyState >= 2) go(); else v.addEventListener('canplay', go, { once: true }); setTimeout(fin, 3000); });
+    // iOS loads no video data before play() (preload is ignored), so waiting for 'canplay' never ended there and the sail was skipped
+    // (Victor on iPhone 2026-12-17: «пропал… флаг… как transition»): play() at once, inside the tap
+    if (v.currentTime > .01) v.currentTime = 0; go(); setTimeout(fin, 3000); });
   const passUncover = () => passEnd || Promise.resolve();
   const cover = () => !FLAG ? sailCover() : V86 ? flagCover() : passCover(), uncover = () => !FLAG ? sailUncover() : V86 ? flagUncover() : passUncover();
   window.sjCover = cover; window.sjUncover = uncover;
-  const spray = () => { if (port() || !AP_OLD) return;   // the v91 scene has its own spray const W = vw(), H = vh(), w = Math.min(W, H) * (.2 + Math.random() * .12), d = document.createElement('div'); d.className = 'sjfx2';
+  const spray = () => { if (port() || !AP_OLD) return; /* the v91 scene has its own spray */ const W = vw(), H = vh(), w = Math.min(W, H) * (.2 + Math.random() * .12), d = document.createElement('div'); d.className = 'sjfx2';
     d.style.cssText = `left:${W * (.8 + Math.random() * .16)}px;top:${H * (.62 + Math.random() * .16)}px;--w:${w}px;--d:.9s;background-image:url(img/fx/seq_spray.webp)`;
     isl.append(d); setTimeout(() => d.remove(), 950); };
   const approach = () => new Promise(r => {
