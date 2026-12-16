@@ -2173,8 +2173,8 @@ img.coin { content: url(img/fx_coin.webp); }
   if (!/[?&]fx=1/.test(location.search)) return;
   const SET = (location.search.match(/[?&]hi=([A-Z0-9])/) || [, 'F'])[1];
   const ORDER = ['cyclops', 'siren', 'scylla', 'penelope'];
-  const HUE = { cyclops: 0, siren: 245, scylla: 100, penelope: 185, compass: -35 };   // from the gold of the sprites
-  const COL = { cyclops: '#ffbe45', siren: '#c98bff', scylla: '#55e695', penelope: '#7fb0ff', compass: '#ff6a55' };
+  const HUE = { cyclops: 0, siren: 245, scylla: 100, penelope: 185, compass: -35, ship: 150 };   // from the gold of the sprites
+  const COL = { cyclops: '#ffbe45', siren: '#c98bff', scylla: '#55e695', penelope: '#7fb0ff', compass: '#ff6a55', ship: '#5fe0d6' };
   const css = `
     .cell .sjl{position:absolute;pointer-events:none;overflow:hidden;transform-origin:50% 50%}
     .cell .sjl img{position:absolute;inset:0;width:100%!important;height:100%!important;filter:none!important;transform:none!important;object-fit:fill}
@@ -2353,7 +2353,10 @@ img.coin { content: url(img/fx_coin.webp); }
     // The clip sits straight on the stage with screen blend (its black disappears over the game; inside #sjsw it showed as a square)
     const CLIP = { sw: 'img/sw/superwin.mp4', fin: 'img/fin/finale.mp4' }[dir], fin = !!CLIP, em = root.querySelector('img.emblem, img.em0'), ti = root.querySelector('.title'), shd = root.querySelector('.sh');
     let vd = document.getElementById('sjswv'); if (!vd) { vd = root.querySelector('.emv'); vd.id = 'sjswv'; stage().append(vd); }
-    if (fin && !vd.src.endsWith(CLIP)) vd.src = CLIP;
+    // Safari does not keep a screen-blended <video> updating (Victor in Safari 2026-12-17: «анимация Супервина… не происходит»): there the
+    // clip is an HEVC copy with alpha (img/*/…mov, concept/build_sw_mov_v119.py) shown without the blend
+    const APPLE = navigator.vendor === 'Apple Computer, Inc.', SRC = APPLE && CLIP ? CLIP.replace('.mp4', '.mov') : CLIP;
+    if (fin && !vd.src.endsWith(SRC)) vd.src = SRC; vd.style.mixBlendMode = APPLE ? 'normal' : '';
     root.classList.toggle('fin', fin); em.className = fin ? 'em0' : 'emblem'; vd.className = fin ? 'emv emblem' : 'emv';
     em.style.display = fin ? 'none' : ''; vd.style.display = fin ? '' : 'none'; ti.style.visibility = shd.style.visibility = fin ? 'hidden' : '';
     if (fin) { try { vd.currentTime = 0; vd.play().catch(() => {}); } catch (e) {} } else { try { vd.pause(); } catch (e) {} }
@@ -2365,7 +2368,7 @@ img.coin { content: url(img/fx_coin.webp); }
     let back = document.getElementById('sjswb'); if (!back) { back = document.createElement('div'); back.id = 'sjswb'; stage().insertBefore(back, vclip); }
     // the backing is the emblem's own silhouette (a round one showed its edge and the rays seemed cut there)
     back.style.setProperty('--bk', `url(img/${dir}/back.png)`); if (vclip) vclip.style.setProperty('--m0', dir === 'fin' ? '80%' : '64%');
-    Object.assign(back.style, { display: vclip && vclip.style.display !== 'none' ? '' : 'none', left: W / 2 - size / 2 + 'px', top: H * .46 - size / 2 + 'px', width: size + 'px', height: size + 'px', opacity: 1 });
+    Object.assign(back.style, { display: vclip && vclip.style.display !== 'none' ? '' : 'none', left: W / 2 - size / 2 + 'px', top: H * .46 - size / 2 + 'px', width: size + 'px', height: size + 'px', opacity: 0 });   // grows with the clip (alone it showed as a black hole first)
     // the amount on top of everything (inside #sjsw it sat under the clip and the coins)
     if (num.parentElement !== stage()) { num.id = 'sjswn'; stage().append(num); } num.style.display = ''; num.style.opacity = 1;
     sh.style.setProperty('--w', size + 'px');
@@ -2400,6 +2403,7 @@ img.coin { content: url(img/fx_coin.webp); }
       .add(() => fx('win', cx, cy, size * 1.4, .9), .05)
       .fromTo(q('.rays'), { scale: .2, opacity: 0 }, { scale: 1.08, opacity: .95, duration: .7, ease: 'power2.out' }, .05)
       .fromTo(q('.emblem'), { scale: .2, opacity: 0 }, { scale: 1, opacity: 1, duration: .55, ease: 'back.out(1.7)' }, .15)
+      .fromTo('#sjswb', { scale: .2, opacity: 0 }, { scale: 1, opacity: 1, duration: .55, ease: 'back.out(1.7)' }, .15)
       .fromTo(q('.title'), { y: -size * .35, scale: 1.7, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.2)' }, .45)
       .add(() => { flash(.35, .4); coinsFx(); }, .6)
       .fromTo(q('.coins'), { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'power2.out' }, .7)
@@ -2715,6 +2719,8 @@ img.coin { content: url(img/fx_coin.webp); }
   let inFight = false, route = false;
   ['heroShoot', 'heroHit', 'heroWin', 'bossAttack', 'bossHit', 'bossBlind'].forEach(n => { const C = CLIPS[n] || (CLIPS[n] = {}); C.keep = true; C.cv = n.startsWith('hero') ? '#heroClip' : '#bossClip';
     if (C.v) { C.v.removeAttribute('src'); try { C.v.load(); } catch (e) {} } });  // the game must not load or play its own copies
+  // Victor 2026-12-17: «Сцилле и Сирене… немножечко контраста нужно добавить»: the boss clips of those islands get a little contrast
+  const GRADE_B = { sirens: ' contrast(1.14) saturate(1.06)', scylla: ' contrast(1.16) saturate(1.06)' };
   const tick = () => { requestAnimationFrame(tick); if (!inFight) return; const now = performance.now();
     const fresh = !(tick.n = (tick.n || 0) + 1) || tick.n % 3 === 0;   // the sprite's opacity and filter read every third frame: a style read each frame cost the phone
     for (const f of [F.hero, F.boss]) {
@@ -2738,7 +2744,7 @@ img.coin { content: url(img/fx_coin.webp); }
         if (L.fade) { const x = L.fade.ms ? Math.min(1, (now - L.fade.t0) / L.fade.ms) : 1; L.a = ease(x);
           if (x >= 1) { L.fade = null; drop(f, L); } }   // the fade is over: the old layer goes
         place(f, L);
-        L.cv.style.transform = tf; L.cv.style.filter = fi === 'none' ? '' : fi; L.cv.style.zIndex = cs.zIndex;
+        L.cv.style.transform = tf; L.cv.style.filter = ((fi === 'none' ? '' : fi) + (f === F.boss ? (GRADE_B[isle()] || '') : '')).trim() || ''; L.cv.style.zIndex = cs.zIndex;
         L.cv.style.opacity = L.buf ? op * L.a : 0; if (L.buf && L.a > 0) any = true; }
       if (any) f.sp.style.visibility = 'hidden';
       // the action: cues on its own clock, the end hands over to the loop (or holds the last frame of a defeat)
@@ -3254,6 +3260,16 @@ img.coin { content: url(img/fx_coin.webp); }
     if (!on && was) { if (tw) tw.kill(); tw = null; const r = gsap.getProperty(sp, 'rotation'); gsap.to(sp, { rotation: Math.ceil(r / 360) * 360 + 360, duration: .6, ease: 'power3.out', onComplete: () => gsap.set(sp, { rotation: 0 }) }); }
     if (st.classList.contains('bonus') && !tw) gsap.set(sp, { rotation: 0 });
     was = on; }, 60);
+})();
+
+// Scatter = ship (Victor 2026-12-17: «скатер на эмблему корабля… чтобы у нас был… скатер, сразу корабль»): with set F the bonus symbol
+// is the ship tile (img/hiF_ship.webp, layers hlF_ship_*; concept/build_scatter_ship_v110.py), so there is one compass (the multiplier).
+(() => {
+  if ((location.search.match(/[?&]hi=([A-Z0-9])/) || [])[1] !== 'F') return;
+  const fix = img => { if (/img\/x_scatter(_win)?\.webp/.test(img.getAttribute('src') || '')) img.src = /[?&]ship=b/i.test(location.search) ? 'img/hiF_ship_b.webp' : 'img/hiF_ship.webp'; };   // v111 glossy galley: A teal (default), ?ship=b navy
+  const t = setInterval(() => { const r = document.getElementById('reels'); if (!r) return; clearInterval(t); r.querySelectorAll('img').forEach(fix);
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'attributes') fix(m.target); else m.addedNodes.forEach(nd => { if (nd.tagName === 'IMG') fix(nd); else if (nd.querySelectorAll) nd.querySelectorAll('img').forEach(fix); }); }))
+      .observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] }); }, 200);
 })();
 </script><script id="gae-composition">
 (function (C) {
