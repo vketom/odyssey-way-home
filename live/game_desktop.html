@@ -2380,6 +2380,7 @@ img.coin { content: url(img/fx_coin.webp); }
     #sjtr .back{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#7a1420,#3a0710 70%,#1c0308);opacity:0}
     #sjtr .sail{position:absolute;left:50%;top:50%;visibility:hidden;will-change:transform;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
     #sjtr .fl{position:absolute;left:50%;top:50%;object-fit:cover;opacity:0;max-width:none}
+    #sjtr .fpass{position:absolute;left:50%;top:50%;max-width:none;visibility:hidden}
     #sjisl{position:absolute;inset:0;display:none;background:#0d1a26;overflow:hidden}
     #sjisl .ap{position:absolute;left:50%;top:50%;max-width:none;will-change:transform;transform-origin:52% 42%}
     #sjisl .pl{position:absolute;left:50%;max-width:none;will-change:transform;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
@@ -2402,10 +2403,13 @@ img.coin { content: url(img/fx_coin.webp); }
     root = document.createElement('div'); root.id = 'sjtr';
     root.innerHTML = `<div class="back"></div><div id="sjisl"><img class="ap" src="img/tr/approach.webp"><img class="pl" src="img/tr/${PL}.webp"></div>` +
       '<video class="sail" src="img/tr/sail.webm" muted loop playsinline preload="none"></video>' +
-      // flag v85 (Victor 2026-12-17: generated clip, "по диагонали… вжух"): in = Wan sweep from the lower left, held on the sharp still it
-      // ends on, out = the same sweep backwards
-      '<video class="fl fin" src="img/tr/flag_in.webm" muted playsinline preload="auto"></video><img class="fl ffull" src="img/tr/flag_full.webp" alt="">' +
-      '<video class="fl fout" src="img/tr/flag_out.webm" muted playsinline preload="auto"></video>';
+      // sail v86 (Victor 2026-12-17: "1,5 секунды максимум… слева с угла нижнего к правому верхнему… парус"): in = Wan sweep up from the
+      // lower left (~0.75 s), held on the sharp still it ends on, out = a second Wan clip, swept away to the upper right (~0.75 s)
+      '<video class="fl fin" src="img/tr/flag_in.webm" muted playsinline preload="none"></video><img class="fl ffull" src="img/tr/flag_full.webp" alt="">' +
+      '<video class="fl fout" src="img/tr/flag_out.webm" muted playsinline preload="none"></video>' +
+      // sail pass v87 (Victor 2026-12-17: "слева направо… не задерживался на середине"): one Wan clip, lower left -> upper right, the
+      // scene is swapped on the frame where the sail covers the whole screen (img/tr/sail_pass.json swap_t); ?sail=v86 = in/hold/out
+      '<video class="fpass" src="img/tr/sail_pass.webm" muted playsinline preload="auto"></video>';
     document.body.append(root); sail = root.querySelector('.sail'); back = root.querySelector('.back'); isl = root.querySelector('#sjisl');
     gsap.set(sail, { y: innerHeight * 2, visibility: 'visible' });   // parked below the screen until the first transition
   };
@@ -2413,29 +2417,40 @@ img.coin { content: url(img/fx_coin.webp); }
     const p = document.createElement('div'); p.className = 'sjpan'; box.querySelectorAll('.ovt,.ovs,.ovp').forEach(x => p.append(x)); box.prepend(p); };
   const lay = () => {
     const W = vw(), H = vh(), s = Math.max(W, H) * 1.45; Object.assign(sail.style, { width: s + 'px', height: s + 'px', marginLeft: -s / 2 + 'px', marginTop: -s / 2 + 'px' });
+    const sw2 = Math.max(W, H * 16 / 9) * 1.3, sh2 = sw2 * 9 / 16; Object.assign(root.querySelector('.fpass').style, { width: sw2 + 'px', height: sh2 + 'px', marginLeft: -sw2 / 2 + 'px', marginTop: -sh2 / 2 + 'px' });
     const f = Math.max(W, H) * 1.04; root.querySelectorAll('.fl').forEach(el => Object.assign(el.style, { width: f + 'px', height: f + 'px', marginLeft: -f / 2 + 'px', marginTop: -f / 2 + 'px' }));
     const ap = isl.querySelector('.ap'), k = Math.max(W / 1248, H / 832); Object.assign(ap.style, { width: 1248 * k + 'px', height: 832 * k + 'px', marginLeft: -1248 * k * (port() ? .4 : .5) + 'px', marginTop: -832 * k / 2 + 'px' });
     const pl = isl.querySelector('.pl'), pw = Math.min(W * .9, H * 1.1, 820); Object.assign(pl.style, { width: pw + 'px', marginLeft: -pw / 2 + 'px', top: H * (port() ? .08 : .04) + 'px' });
   };
 
   const FLAG = !/[?&]flag=old/.test(location.search), q = c => root.querySelector(c);
-  const playClip = (v, onEnd) => { v.currentTime = 0; v.style.opacity = 1; const go = () => v.play().catch(() => onEnd());
+  const playClip = (v, onEnd) => { if (v.currentTime > .01) v.currentTime = 0; v.style.visibility = 'visible'; v.style.opacity = 1; const go = () => v.play().catch(() => onEnd());
     v.onended = onEnd; if (v.readyState >= 2) go(); else v.addEventListener('canplay', go, { once: true }); setTimeout(onEnd, 4000); };
   const flagCover = () => new Promise(r => { build(); lay(); let done = false; try { SND.play('sail', .9); } catch (e) {}
-    gsap.fromTo(back, { opacity: 0 }, { opacity: 1, duration: .5, delay: .9 });
-    playClip(q('.fin'), () => { if (done) return; done = true; q('.ffull').style.opacity = 1; q('.fin').style.opacity = 0; r(); }); });
+    gsap.fromTo(back, { opacity: 0 }, { opacity: 1, duration: .3, delay: .4 });   // v86: the sweep takes ~0.75 s
+    playClip(q('.fin'), () => { if (done) return; done = true; q('.ffull').style.opacity = 1; q('.fin').style.opacity = 0; q('.fin').style.visibility = 'hidden'; r(); }); });
   const flagUncover = () => new Promise(r => { let done = false, shown = false; const o = q('.fout');
-    gsap.to(back, { opacity: 0, duration: .45, delay: .1 });
+    gsap.to(back, { opacity: 0, duration: .3, delay: .05 });
     const swap = () => { if (shown) return; shown = true; q('.ffull').style.opacity = 0; };
     if (o.requestVideoFrameCallback) o.requestVideoFrameCallback(swap); else o.addEventListener('playing', swap, { once: true });
-    playClip(o, () => { if (done) return; done = true; swap(); o.style.opacity = 0; r(); }); });
+    playClip(o, () => { if (done) return; done = true; swap(); o.style.opacity = 0; o.style.visibility = 'hidden'; try { o.pause(); } catch (e) {}
+      setTimeout(() => { try { o.currentTime = 0; q('.fin').currentTime = 0; } catch (e) {} }, 250); r(); }); });   // rewound now, so the next pass starts at once
   // the sail rises from below and covers the screen (a wine backdrop fades in behind it so no edge ever shows the swap)
   const sailCover = () => new Promise(r => { build(); lay(); try { sail.currentTime = Math.random() * 2; sail.play(); } catch (e) {} try { SND.play('sail', .9); } catch (e) {}
     gsap.fromTo(back, { opacity: 0 }, { opacity: 1, duration: .45, delay: .15 });
     gsap.fromTo(sail, { y: vh() * 1.3, rotation: -4, scaleY: .9 }, { y: 0, rotation: 0, scaleY: 1, duration: .62, ease: 'power3.out', onComplete: r }); });
   const sailUncover = () => new Promise(r => { gsap.to(back, { opacity: 0, duration: .4, delay: .15 });
     gsap.to(sail, { y: -vh() * 1.5, rotation: 3, scaleY: .92, duration: .68, ease: 'power2.in', onComplete: () => { try { sail.pause(); } catch (e) {} gsap.set(sail, { y: vh() * 2 }); r(); } }); });
-  const cover = () => FLAG ? flagCover() : sailCover(), uncover = () => FLAG ? flagUncover() : sailUncover();
+  const SWAP_T = .983, V86 = /[?&]sail=v86/.test(location.search);
+  let passEnd = null;
+  const passCover = () => new Promise(r => { build(); lay(); const v = q('.fpass'); let done = false; try { SND.play('sail', .9); } catch (e) {}
+    const fin = () => { if (done) return; done = true; r(); };
+    passEnd = new Promise(e => { v.onended = () => { v.style.visibility = 'hidden'; setTimeout(() => { try { v.currentTime = 0; } catch (x) {} }, 250); e(); }; setTimeout(e, 3500); });
+    const tick = () => { if (done) return; if (v.currentTime >= SWAP_T || v.ended) fin(); else requestAnimationFrame(tick); };
+    const go = () => { v.style.visibility = 'visible'; v.play().then(tick).catch(fin); };
+    if (v.currentTime > .01) v.currentTime = 0; if (v.readyState >= 2) go(); else v.addEventListener('canplay', go, { once: true }); setTimeout(fin, 3000); });
+  const passUncover = () => passEnd || Promise.resolve();
+  const cover = () => !FLAG ? sailCover() : V86 ? flagCover() : passCover(), uncover = () => !FLAG ? sailUncover() : V86 ? flagUncover() : passUncover();
   window.sjCover = cover; window.sjUncover = uncover;
   const spray = () => { if (port()) return; const W = vw(), H = vh(), w = Math.min(W, H) * (.2 + Math.random() * .12), d = document.createElement('div'); d.className = 'sjfx2';
     d.style.cssText = `left:${W * (.8 + Math.random() * .16)}px;top:${H * (.62 + Math.random() * .16)}px;--w:${w}px;--d:.9s;background-image:url(img/fx/seq_spray.webp)`;
@@ -2451,7 +2466,9 @@ img.coin { content: url(img/fx_coin.webp); }
   });
   const t = setInterval(() => { if (typeof window.sailTo !== 'function') return; clearInterval(t);
     window.sailTo = async (setup) => { build(); lay(); await cover(); isl.style.display = 'block'; await uncover(); await approach();
-      await cover(); isl.style.display = 'none'; setup(); await new Promise(r => setTimeout(r, 150)); await uncover(); };
+      // Victor 2026-12-17: "слишком мельтешит этот флаг": the sail only takes the game to the island; from the island straight into the battle
+      setup(); await new Promise(r => setTimeout(r, 150)); await new Promise(r => gsap.to(isl, { opacity: 0, duration: .6, ease: 'sine.inOut', onComplete: r }));
+      isl.style.display = 'none'; isl.style.opacity = 1; };
   }, 200);
   // loading cover: our key art, logo on top, loader raised; TAP → sail
   const fitLogo = () => { const L = document.getElementById('loading'), lg = document.getElementById('ldLogo'), bg = document.getElementById('ldBg'); if (!L || !lg || !bg) return;
